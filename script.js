@@ -40,7 +40,7 @@
 
   /* ---- データの検証(取り込み・クラウド・保存データを、安全な形に整える) ---- */
   var MAXYEN = 100000000, YEN_MSG = "金額は、1〜100,000,000円の整数で入力してください";
-  var CATLIST = ["食費", "日用品", "交通", "娯楽", "その他"], USELIST = ["少なめ", "ふつう", "多め", "共有"];
+  var UNITS = ["個", "パック", "袋", "本", "束", "kg", "g", "L", "ml"], CATLIST = ["食費", "日用品", "交通", "娯楽", "その他"], USELIST = ["少なめ", "ふつう", "多め", "共有"];
   function cleanStr(v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n) }
   function okId(v) { return typeof v === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : uid() }
   function okDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v + "T00:00:00").getTime()) ? v : "" }
@@ -51,15 +51,21 @@
     if (!/^-?\d{1,10}$/.test(t)) return NaN;
     var n = parseInt(t, 10); return (Math.abs(n) <= MAXYEN && n >= (lo === undefined ? 1 : lo)) ? n : NaN;
   }
+  /* 数量(個・パックなど): あれば、整えて入れる。min は、日用品の「少ない」と感じる数(自分で決める) */
+  function qtyIn(src, o, withMin) {
+    var q = okInt(src.qty, 0, 9999); if (q === null) return;
+    o.qty = q; o.q0 = okInt(src.q0, 1, 9999) || Math.max(1, q); o.unit = UNITS.indexOf(src.unit) >= 0 ? src.unit : "個";
+    if (withMin === 1 && o.min === undefined && "min" in src) { var m = okInt(src.min, 0, 9999); if (m !== null) o.min = m }
+  }
   function sanitizeState(d) {
-    var skipped = 0, st = { budget: 0, exp: [], todos: [], rec: [], meals: {}, sched: [], fridge: [], memo: "", shop: [], trash: {}, fixed: [], stock: [], codes: {}, fl: [], ver: SCHEMA };
+    var skipped = 0, st = { budget: 0, exp: [], todos: [], rec: [], meals: {}, sched: [], fridge: [], memo: "", shop: [], trash: {}, fixed: [], stock: [], codes: {}, learn: {}, fl: [], ver: SCHEMA };
     if (!d || typeof d !== "object" || Array.isArray(d)) return { ok: false, state: st, skipped: 0 };
     var arr = function (k, max) { return Array.isArray(d[k]) ? d[k].slice(0, max) : [] };
     var b = okInt(d.budget, 0, MAXYEN * 10); st.budget = b === null ? 0 : b;
     st.memo = typeof d.memo === "string" ? d.memo.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").slice(0, 5000) : "";
     var tg = okDate(d.tgen); if (tg) st.tgen = tg;
     st.assist = { off: {}, later: {} };
-    if (d.assist && typeof d.assist === "object") ["resume", "food", "budget", "stock", "calendar", "busy", "todo", "setup"].forEach(function (k) {
+    if (d.assist && typeof d.assist === "object") ["resume", "food", "budget", "stock", "calendar", "busy", "todo", "setup", "est"].forEach(function (k) {
       if (d.assist.off && d.assist.off[k] === true) st.assist.off[k] = true; var lt = d.assist.later ? okDate(d.assist.later[k]) : ""; if (lt) st.assist.later[k] = lt;
     });
     arr("exp", 20000).forEach(function (e) {
@@ -80,7 +86,7 @@
       if (!tx || !dt || !tm) { skipped++; return } st.sched.push({ id: okId(s.id), date: dt, time: tm, text: tx });
     });
     arr("fridge", 1000).forEach(function (f) {
-      f = f || {}; var nm = cleanStr(f.name, 50); if (!nm) { skipped++; return } var fo = { id: okId(f.id), name: nm, exp: okDate(f.exp), est: f.est === true }, fp = okInt(f.price, 1, 1000000); if (fp) fo.price = fp; st.fridge.push(fo);
+      f = f || {}; var nm = cleanStr(f.name, 50); if (!nm) { skipped++; return } var fo = { id: okId(f.id), name: nm, exp: okDate(f.exp), est: f.est === true }, fp = okInt(f.price, 1, 1000000); if (fp) fo.price = fp; qtyIn(f, fo, 1); st.fridge.push(fo);
     });
     arr("shop", 1000).forEach(function (s) {
       s = s || {}; var nm = cleanStr(s.name, 50); if (!nm) { skipped++; return } st.shop.push({ id: okId(s.id), name: nm, bought: s.bought === true });
@@ -98,7 +104,11 @@
       var bt = okDate(k.bought) || today, h = (Array.isArray(k.hist) ? k.hist : []).map(okDate).filter(Boolean).slice(0, 500);
       if (h.indexOf(bt) < 0) h.push(bt); h.sort();
       var o = { id: okId(k.id), name: nm, bought: h[h.length - 1], hist: h, base: okInt(k.base, 1, 3650) || 30, cycle: okInt(k.cycle, 1, 3650) || 30 };
-      if (k.manual === true) o.manual = true; if (USELIST.indexOf(k.use) >= 0) o.use = k.use; st.stock.push(o);
+      if (k.manual === true) o.manual = true; if (USELIST.indexOf(k.use) >= 0) o.use = k.use; qtyIn(k, o, 1); st.stock.push(o);
+    });
+    if (d.learn && typeof d.learn === "object") Object.keys(d.learn).slice(0, 1000).forEach(function (k) {   /* 覚えた入れ先・直した名前(レシート用) */
+      var l = d.learn[k], kk = cleanStr(k, 50); if (!kk || !l || typeof l !== "object") return;
+      st.learn[kk] = { n: cleanStr(l.n, 50) || kk, k: ["食材", "日用品", "なし"].indexOf(l.k) >= 0 ? l.k : "なし", c: okInt(l.c, 1, 100000) || 1 };
     });
     if (d.meals && typeof d.meals === "object") Object.keys(d.meals).slice(0, 400).forEach(function (k) { if (okDate(k) && typeof d.meals[k] === "string") st.meals[k] = cleanStr(d.meals[k], 50) });
     if (d.trash && typeof d.trash === "object") Object.keys(d.trash).forEach(function (k) { if (/^[0-6]$/.test(k) && typeof d.trash[k] === "string") st.trash[k] = cleanStr(d.trash[k], 30) });
@@ -186,11 +196,28 @@
       return v ? '<div class="cat"><span>' + c + '</span><div class="bar"><i style="background:' + (CATCOL[c] || "#17695F") + ';width:' + Math.round(v / total * 100) + '%"></i></div><b>' + v.toLocaleString("ja-JP") + '円</b></div>' : "";
     }).join("") : "";
   }
+  var SHG = { 1: "食品", 2: "日用品", 3: "その他" };
+  function shopGroup(nm) { var k = kindOf(nm, ""); return k === "日用品" ? 2 : k === "食材" ? 1 : 3 }
+  function shopRow(x) {
+    return '<li><button class="chk" type="button" data-a="shdone" data-id="' + esc(x.id) + '" aria-pressed="' + x.bought + '" aria-label="購入済み切替">' + (x.bought ? "✓" : "") + '</button><span class="tx' + (x.bought ? " done" : "") + '">' + esc(x.name) + '</span><button class="x" type="button" data-a="shdel" data-id="' + esc(x.id) + '" aria-label="削除">×</button></li>';
+  }
+  function dueNotInShop() { return S.stock.filter(function (k) { return stockState(k).due && !S.shop.some(function (x) { return x.name === k.name && !x.bought }) }) }
   function renderShop() {
-    $("shopList").innerHTML = S.shop.length ? S.shop.map(function (x) {
-      return '<li><button class="chk" type="button" data-a="shdone" data-id="' + esc(x.id) + '" aria-pressed="' + x.bought + '" aria-label="購入済み切替">' + (x.bought ? "✓" : "") + '</button><span class="tx' + (x.bought ? " done" : "") + '">' + esc(x.name) + '</span><button class="x" type="button" data-a="shdel" data-id="' + esc(x.id) + '" aria-label="削除">×</button></li>';
-    }).join("") : '<li><p class="empty">買うものは、まだありません。足りない食材は、「ごはん」の提案から追加できます</p></li>';
-    $("toFridge").classList.toggle("hidden", !S.shop.some(function (x) { return x.bought }));
+    var open = S.shop.filter(function (x) { return !x.bought }), done = S.shop.filter(function (x) { return x.bought }), html = "";
+    if (!S.shop.length) html = '<li><p class="empty">買うものは、まだありません。足りない食材は、「ごはん」の提案から追加できます</p></li>';
+    else {
+      [1, 2, 3].forEach(function (g) { var xs = open.filter(function (x) { return shopGroup(x.name) === g }); if (xs.length) html += '<li class="grp">' + SHG[g] + '(' + xs.length + ')</li>' + xs.map(shopRow).join("") });
+      if (done.length) html += '<li class="grp">購入ずみ(' + done.length + ')</li>' + done.map(shopRow).join("");
+    }
+    $("shopList").innerHTML = html;
+    $("shopCount").textContent = open.length ? "あと " + open.length + " 件" : (S.shop.length ? "ぜんぶ買いました" : "");
+    $("toFridge").classList.toggle("hidden", !done.length);
+    var due = dueNotInShop(), el = $("shopSug");
+    el.classList.toggle("hidden", !due.length);
+    var fv = favList().filter(function (f) { return !S.shop.some(function (x) { return x.name === f.n && !x.bought }) }), fb = $("favBox");
+    fb.classList.toggle("hidden", !fv.length);
+    fb.innerHTML = fv.length ? '<p class="label" style="margin:0 0 6px">よく買う物。レシートがないときは、押すと「今日買った」ものとして入ります(' + "冷蔵庫・日用品" + ')</p><div class="chips">' + fv.map(function (f) { return '<button class="btn b-gh sm" type="button" data-a="fav" data-name="' + esc(f.n) + '">＋ ' + esc(f.n) + '</button>' }).join("") + '</div>' : "";
+    el.innerHTML = due.length ? '<p class="label" style="margin:0 0 6px">買い時の日用品(推定)。押すとリストに入ります</p><div class="chips">' + due.slice(0, 8).map(function (k) { return '<button class="btn b-gh sm" type="button" data-a="shsug" data-name="' + esc(k.name) + '">＋ ' + esc(k.name) + '</button>' }).join("") + (due.length > 1 ? '<button class="btn b-out sm" type="button" data-a="shsugall">まとめて入れる</button>' : "") + '</div>' : "";
   }
 
   var W = ["日", "月", "火", "水", "木", "金", "土"];
@@ -254,7 +281,7 @@
     var k = S.stock.filter(function (x) { return x.name === name })[0], b = dailyDays(name) || 30;
     if (!k) { k = { id: uid(), name: name, bought: date, hist: [], base: b, cycle: b }; S.stock.push(k) }
     if (!k.hist) k.hist = [k.bought];
-    if (k.hist.indexOf(date) < 0) k.hist.push(date);
+    if (k.hist.indexOf(date) < 0) { k.hist.push(date); if (k.qty !== undefined) k.qty += (k.q0 || 1) }   /* 数を数えている日用品は、買った分だけ増やす */
     k.hist.sort(); k.bought = k.hist[k.hist.length - 1];
     if (cycle) { k.manual = true; k.cycle = cycle }
     if (use && (use !== "ふつう" || !k.use)) k.use = use;
@@ -276,20 +303,31 @@
   /* 通知用: 冷蔵庫の期限と、日用品の買い時(買った日 + 目安の日数)を、日付つきで返す。送信側(push/send.js)は、この日付だけを見る */
   window.lsNotifyItems = function () {
     var o = [];
-    S.fridge.forEach(function (f) { if (f.exp) o.push({ k: "f", id: String(f.id), n: f.name, d: f.exp }) });
+    S.fridge.forEach(function (f) { if (f.exp) o.push({ k: "f", id: String(f.id), n: f.name, d: f.exp, e: f.est ? 1 : 0 }) });
     S.stock.forEach(function (k) { if (k.bought) o.push({ k: "s", id: String(k.id), n: k.name, d: addDays(k.bought, stockCycle(k).c) }) });
     return o;
   };
-  function stockState(k) { var el = -diff(k.bought), cc = stockCycle(k), c = cc.c; return { el: el, c: c, src: cc.src, due: el >= c, soon: el >= c * .8 && el < c } }
+  window.lsNotifySched = function () {   /* 朝の通知用: 今日以降の予定(日付・時刻・内容) */
+    return S.sched.filter(function (x) { return x.date >= today && x.text }).slice(0, 200).map(function (x) { return { d: x.date, t: x.time || "", x: x.text } });
+  };
+  function stockLow(k) { return k.qty !== undefined && k.qty <= (k.min === undefined ? 1 : k.min) }
+  function stockState(k) { var el = -diff(k.bought), cc = stockCycle(k), c = cc.c, low = stockLow(k); return { el: el, c: c, src: cc.src, low: low, due: el >= c || low, soon: el >= c * .8 && el < c } }
+  /* 数と残りの量を、文字とバーで見せる(色だけに頼らない)。lowAt を渡すと、「少ない」の基準も表示する */
+  function qtyHtml(k, act, lowAt) {
+    if (k.qty === undefined) return '<div class="sub2"><button class="linkbtn" type="button" data-a="' + act + '" data-id="' + esc(k.id) + '">数を入れる ✎</button></div>';
+    var pc = Math.max(0, Math.min(100, Math.round(k.qty / Math.max(1, k.q0 || k.qty) * 100))), low = lowAt !== undefined && k.qty <= lowAt;
+    return '<div class="qty' + (low ? " low" : "") + '"><span class="qn">残り <b>' + k.qty + (k.unit || "個") + '</b>' + (lowAt !== undefined ? '(' + lowAt + (k.unit || "個") + '以下で「少ない」)' : '') + '</span><i class="qbar" aria-hidden="true"><b style="width:' + pc + '%"></b></i><button class="linkbtn" type="button" data-a="' + act + '" data-id="' + esc(k.id) + '">数を直す ✎</button></div>';
+  }
   function renderStock() {
     var rows = S.stock.slice().sort(function (a, b) { var x = stockState(a), y = stockState(b); return y.el / y.c - x.el / x.c });
     $("stockList").innerHTML = rows.length ? rows.map(function (k) {
       var st = stockState(k), b = new Date(k.bought + "T00:00:00");
-      var tag = st.due ? '<small>そろそろ買い時</small>' : st.soon ? '<small class="soon">もうすぐ買い時</small>' : '';
+      var tag = st.low ? '<small>少なくなりました</small>' : st.due ? '<small>そろそろ買い時</small>' : st.soon ? '<small class="soon">もうすぐ買い時</small>' : '';
       var last = (b.getMonth() + 1) + "/" + b.getDate() + "に購入(" + (st.el <= 0 ? "今日" : st.el + "日前") + ")";
       return '<li class="stk"><div class="stk-top"><span class="nm">' + esc(k.name) + '</span>' + tag +
-        '<button class="btn b-gh sm" type="button" data-a="stbuy" data-id="' + esc(k.id) + '">買った</button>' +
+        (k.qty !== undefined ? '<button class="btn b-gh sm" type="button" data-a="stuse1" data-id="' + esc(k.id) + '">使った(−1)</button>' : '') + '<button class="btn b-gh sm" type="button" data-a="stbuy" data-id="' + esc(k.id) + '">買った</button>' +
         '<button class="x" type="button" data-a="stdel" data-id="' + esc(k.id) + '" aria-label="削除">×</button></div>' +
+        qtyHtml(k, "stqty", k.min === undefined ? 1 : k.min) +
         '<div class="sub2">' + last + ' ・ <button class="linkbtn" type="button" data-a="stcycle" data-id="' + esc(k.id) + '">目安 ' + st.c + '日ごと(' + st.src + ') ✎</button> ・ <button class="linkbtn" type="button" data-a="stuse" data-id="' + esc(k.id) + '">使う量: ' + (k.use || "ふつう") + ' ✎</button></div>' +
         (st.due ? '<div class="stk-btns"><button class="btn b-gh sm" type="button" data-a="stshop" data-id="' + esc(k.id) + '">買い物リストへ</button></div>' : '') + '</li>';
     }).join("") : '<li><p class="empty">日用品はまだありません。レシートを登録すると、自動で入ります</p></li>';
@@ -313,7 +351,34 @@
     $("mealBtn").textContent = m ? "変更する" : "夜ご飯を決める";
     $("mealClear").classList.toggle("hidden", !m);
   }
+  function suggestSoon() {
+    var ul = $("sug");
+    var f = S.fridge.map(function (x) { return { n: norm(x.name), name: x.name, d: x.exp ? diff(x.exp) : 99 } });
+    var soon = f.filter(function (x) { return x.d <= 3 });
+    if (!soon.length) { ul.innerHTML = '<li>期限が近い(3日以内)食材は、ありません</li>'; return }
+    function lb(m) { return m.name + "(" + (m.d < 0 ? "期限切れ" : m.d === 0 ? "今日まで" : "あと" + m.d + "日") + ")" }
+    var usedNames = {};
+    var res = RECIPES.map(function (r) {
+      var sc = 0, use = [], miss = [], urg = [];
+      r[1].forEach(function (i) {
+        var m = f.find(function (x) { return x.n.indexOf(i) >= 0 || i.indexOf(x.n) >= 0 });
+        if (!m) { miss.push(i); return }
+        if (m.d <= 3) { if (!urg.some(function (u) { return u.name === m.name })) urg.push(m); sc += m.d < 0 ? 4 : m.d <= 1 ? 3 : 2 } else { use.push(i); sc += 1 }
+      });
+      return { name: r[0], use: use, miss: miss, urg: urg, sc: sc };
+    }).filter(function (r) { return r.urg.length }).sort(function (a, b) { return b.sc - a.sc || a.miss.length - b.miss.length }).slice(0, 3);
+    res.forEach(function (r) { r.urg.forEach(function (u) { usedNames[u.name] = 1 }) });
+    var left = soon.filter(function (x) { return !usedNames[x.name] }), html = "";
+    if (soon.some(function (x) { return x.d < 0 })) html += '<li>期限が過ぎた食材は、使う前に、見た目やにおいを確認してください</li>';
+    html += res.map(function (r) {
+      return '<li><div><b>' + esc(r.name) + '</b><small>先に使う: ' + esc(r.urg.map(lb).join("・")) + (r.use.length ? ' ／ ほか: ' + esc(r.use.join("・")) : '') + (r.miss.length ? ' ／ 足りない: ' + esc(r.miss.join("・")) : '') + '</small></div><span class="bt">' + (r.miss.length ? '<button class="btn b-gh" type="button" data-a="addmiss" data-miss="' + esc(r.miss.join("|")) + '">足りない食材を追加</button>' : '') + '<button class="btn b-gh" type="button" data-a="pick" data-name="' + esc(r.name) + '">これにする</button></span></li>';
+    }).join("");
+    if (!res.length) html += '<li>期限が近い食材に合う料理が、見つかりませんでした</li>';
+    else if (left.length) html += '<li>合う料理がなかった食材: ' + esc(left.map(lb).join("・")) + '</li>';
+    ul.innerHTML = html;
+  }
   function suggest(only) {
+    if (only === "soon") { suggestSoon(); return }
     var ul = $("sug");
     if (!S.fridge.length) { ul.innerHTML = '<li>冷蔵庫に食材を登録すると提案できます</li>'; return }
     var f = S.fridge.map(function (x) { return { n: norm(x.name), d: x.exp ? diff(x.exp) : 99 } });
@@ -347,23 +412,31 @@
 
   /* ---- 冷蔵庫 ---- */
   var frSel = null;   /* null: ふつうの表示 / オブジェクト: まとめて消すものを選んでいる状態 */
+  var frQ = "", frNear = false, pendingToast = "";
   function renderFridge() {
     if (frSel && !S.fridge.length) frSel = null;
     var l = $("fridge"), n = frSel ? Object.keys(frSel).filter(function (k) { return frSel[k] }).length : 0;
     $("frSelBtn").classList.toggle("hidden", !!frSel || !S.fridge.length); $("frBulk").classList.toggle("hidden", !frSel);
-    $("frDel").textContent = "選んだものを消す(" + n + ")"; $("frDel").disabled = !n;
+    $("frDel").textContent = "選んだものを消す(" + n + ")"; $("frDel").disabled = !n; $("frUse").textContent = "選んだものを使った(" + n + ")"; $("frUse").disabled = !n;
     var over = S.fridge.filter(function (x) { return x.exp && diff(x.exp) < 0 }), note = $("frExpNote");
     note.classList.toggle("hidden", !over.length || !!frSel);
     note.innerHTML = over.length ? '<span>⚠ 期限が過ぎた食材が ' + over.length + '品あります。消すまで、ここに残ります(勝手には消えません)</span><button class="btn b-gh sm" type="button" data-tidy="1">整理する</button>' : "";
     if (!S.fridge.length) { l.innerHTML = '<li style="background:none;padding:0"><p class="empty">冷蔵庫は空です。食材を追加するか、レシートを登録すると自動で入ります</p></li>'; return }
-    l.innerHTML = S.fridge.slice().sort(function (a, b) { return (a.exp || "9999").localeCompare(b.exp || "9999") }).map(function (x) {
+    var many = S.fridge.length > 8; $("frFindRow").classList.toggle("hidden", !many || !!frSel);
+    var shown = S.fridge.slice().sort(function (a, b) { return (a.exp || "9999").localeCompare(b.exp || "9999") });
+    if (many && !frSel) { var q = frQ.trim(); if (q) shown = shown.filter(function (x) { return x.name.indexOf(q) >= 0 }); if (frNear) shown = shown.filter(function (x) { return x.exp && diff(x.exp) <= 3 }) }
+    $("frNear").setAttribute("aria-pressed", frNear ? "true" : "false"); $("frNear").classList.toggle("on", frNear);
+    $("frCount").textContent = many && !frSel ? shown.length + " / " + S.fridge.length + " 品" : "";
+    if (!shown.length) { l.innerHTML = '<li style="background:none;padding:0"><p class="empty">当てはまる食材は、ありません</p></li>'; return }
+    l.innerHTML = shown.map(function (x) {
       var cls = "", lb = "";
       if (x.exp) { var d = diff(x.exp); lb = (d < 0 ? "⚠ 期限が" + (-d) + "日過ぎています" : d === 0 ? "今日まで" : "あと" + d + "日") + (x.est ? "(目安)" : ""); cls = d <= 0 ? "bad" : d <= 2 ? "warn" : "" }
       if (frSel) {
         var on = !!frSel[x.id];
         return '<li class="' + cls + ' pm' + (on ? " sel" : "") + '"><button type="button" class="pick" data-a="fpick" data-id="' + esc(x.id) + '" aria-pressed="' + on + '"><span class="ck">' + (on ? "✓" : "") + '</span><span>' + esc(x.name) + '</span>' + (lb ? '<small>' + lb + '</small>' : '') + '</button></li>';
       }
-      return '<li class="' + cls + '"><span>' + esc(x.name) + '</span>' + (lb ? '<small>' + lb + '</small>' : '') + '<button class="x" type="button" data-a="fdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + 'を削除">×</button></li>';
+      var qt = x.qty !== undefined ? ' <b class="qn2">' + x.qty + (x.unit || "個") + '</b><i class="qbar sm" aria-hidden="true"><b style="width:' + Math.max(0, Math.min(100, Math.round(x.qty / Math.max(1, x.q0 || x.qty) * 100))) + '%"></b></i>' : '';
+      return '<li class="' + cls + '"><span>' + esc(x.name) + qt + '</span>' + (lb ? '<small>' + lb + '</small>' : '') + '<button class="btn b-gh sm" type="button" data-a="fuse" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + (x.qty !== undefined ? 'を1つ使った' : 'を使い切った') + '">' + (x.qty !== undefined ? "使った(−1)" : "使い切った") + '</button><button class="linkbtn" type="button" data-a="fedit" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + 'の数・期限を直す">直す</button><button class="x" type="button" data-a="fdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name) + 'を削除">×</button></li>';
     }).join("");
   }
 
@@ -722,7 +795,7 @@
     var due = S.stock.filter(function (k) { return stockState(k).due });
     if (due.length && !hid("stock")) {
       var pend = due.filter(function (k) { return !S.shop.some(function (x) { return x.name === k.name && !x.bought }) });
-      out.push({ kind: "stock", pr: 3, icon: "🧻", title: nameList(due, 3) + " が、買い時です", why: "買ってから、目安の日数がたちました(推定です。実際の残りとは、ちがうことがあります)", acts: [pend.length ? { label: "買い物リストに入れる", run: "stock" } : { label: "買い物リストを見る", run: "shopgo" }] });
+      out.push({ kind: "stock", pr: 3, icon: "🧻", title: nameList(due, 3) + " が、買い時です", why: "買ってから目安の日数がたった、または、残りの数が「少ない」日用品です(日数は推定です。実際の残りとは、ちがうことがあります)", acts: [pend.length ? { label: "買い物リストに入れる", run: "stock" } : { label: "買い物リストを見る", run: "shopgo" }] });
     }
     var cs = calStatus();
     if (cs && cs.n && !hid("calendar")) {
@@ -738,6 +811,8 @@
       var old = undone.filter(function (t) { return t.date < today }).length;
       out.push({ kind: "todo", pr: 5, icon: "✅", title: "やることが、" + undone.length + "件たまっています", why: "未完了の項目です" + (old ? "(昨日以前から " + old + "件)" : "") + "。今日はやらないものを、いったん外しても大丈夫です(元に戻せます)", acts: [{ label: "整理する", run: "todo" }] });
     }
+    var estN = S.fridge.filter(function (x) { return x.est });
+    if (estN.length && !hid("est")) out.push({ kind: "est", pr: 5, icon: "📅", title: "賞味期限が「目安」のままの食材が、" + estN.length + "品あります", why: "パッケージの日付を、「直す」で入れると、正確になります(入れなくても、使えます)", acts: [{ label: "冷蔵庫を見る", run: "fridgego" }] });
     if (!S.budget && !hid("setup")) out.push({ kind: "setup", pr: 6, icon: "⚙️", title: "予算を設定すると、今日使えるお金が分かります", why: "いまは予算が未設定のため、「今日使えるお金」を計算できません", acts: [{ label: "予算を設定する", run: "setup" }] });
     return out.sort(function (x, y) { return x.pr - y.pr });
   }
@@ -759,9 +834,10 @@
       } }] });
   }
   function runAssist(k) {
-    if (k === "food") { goTab("meal"); $("mealSug").click(); return }
+    if (k === "food") { goTab("meal"); $("mealSoon").click(); return }
     if (k === "budget") { goTab("money"); return }
     if (k === "shopgo") { goTab("shop"); return }
+    if (k === "fridgego") { goTab("meal"); return }
     if (k === "setup") { $("budgetBtn").click(); return }
     if (k === "todo") { tidyTodos(); return }
     if (k === "expired") { tidyExpired(); return }
@@ -828,11 +904,52 @@
     fpick: function (id) { if (!frSel) return; if (frSel[id]) delete frSel[id]; else frSel[id] = true },
     fdel: function (id) { logOut(S.fridge.filter(function (x) { return x.id === id })); S.fridge = by(S.fridge, id); $("sug").innerHTML = "" },
     pick: function (id, b) { S.meals[today] = b.dataset.name; $("sug").innerHTML = "" },
+    shsug: function (id, b) { var n = b.dataset.name; if (n && !S.shop.some(function (x) { return x.name === n && !x.bought })) S.shop.push({ id: uid(), name: n, bought: false }) },
+    shsugall: function () { dueNotInShop().forEach(function (k) { S.shop.push({ id: uid(), name: k.name, bought: false }) }) },
     shdone: function (id) { S.shop.forEach(function (x) { if (x.id === id) x.bought = !x.bought }) },
     shdel: function (id) { S.shop = by(S.shop, id) },
     fxdel: function (id) { S.fixed = by(S.fixed, id) },
     stdel: function (id) { S.stock = by(S.stock, id) },
-    stbuy: function (id) { var k = S.stock.filter(function (x) { return x.id === id })[0]; if (k) addStock(k.name, today) },
+    stuse1: function (id) {   /* 使った: 数を1つ減らす。「少ない」になったら、買い物リストに自動で入れる */
+      var k = S.stock.filter(function (x) { return x.id === id })[0]; if (!k || k.qty === undefined) return;
+      k.qty = Math.max(0, k.qty - 1);
+      if (stockLow(k) && !S.shop.some(function (x) { return x.name === k.name && !x.bought })) { S.shop.push({ id: uid(), name: k.name, bought: false }); pendingToast = k.name + "が少なくなったので、買い物リストに入れました" }
+    },
+    stqty: function (id) {
+      var k = S.stock.filter(function (x) { return x.id === id })[0]; if (!k) return;
+      openDialog({ title: k.name + "の数", msg: "「少ない」と感じる数は、自分で決められます。その数以下になると、買い物リストに入ります。",
+        fields: [{ id: "q", type: "number", label: "いまの残り(0〜9999)", value: k.qty === undefined ? "" : k.qty }, { id: "u", type: "select", label: "単位", options: UNITS, value: k.unit || "個" }, { id: "m", type: "number", label: "「少ない」と感じる数(この数以下で知らせる)", value: k.min === undefined ? 1 : k.min }],
+        buttons: [{ label: "やめる" }, { label: "保存", primary: true, fn: function (v) {
+          var q = /^\d{1,4}$/.test(String(v.q).trim()) ? parseInt(v.q, 10) : NaN, m = /^\d{1,4}$/.test(String(v.m).trim()) ? parseInt(v.m, 10) : NaN;
+          if (isNaN(q)) return "残りは、0〜9999の整数で入力してください"; if (isNaN(m)) return "「少ない」と感じる数は、0〜9999の整数で入力してください";
+          var up = k.qty === undefined || q > (k.q0 || 0); k.qty = q; k.unit = UNITS.indexOf(v.u) >= 0 ? v.u : "個"; k.min = m; if (up) k.q0 = Math.max(1, q);
+          save(); renderAll();
+        } }] });
+    },
+    fuse: function (id) {   /* 使った: 数を1つ減らす(数がない食材は、使い切ったことにする) */
+      var f = S.fridge.filter(function (x) { return x.id === id })[0]; if (!f) return;
+      if (f.qty !== undefined && f.qty > 1) { f.qty -= 1; return }
+      logOut([f]); S.fridge = by(S.fridge, id); pendingToast = f.name + "を使い切りました";
+    },
+    fedit: function (id) {
+      var f = S.fridge.filter(function (x) { return x.id === id })[0]; if (!f) return;
+      openDialog({ title: f.name + "を直す", msg: "賞味期限は、パッケージの日付を入れると、「目安」ではなくなります。",
+        fields: [{ id: "q", type: "number", label: "数(空欄なら、数えない)", value: f.qty === undefined ? "" : f.qty }, { id: "u", type: "select", label: "単位", options: UNITS, value: f.unit || "個" }, { id: "e", type: "text", label: "賞味期限(例: 2026-12-20)", value: f.exp || "", placeholder: "2026-12-20" }],
+        buttons: [{ label: "やめる" }, { label: "保存", primary: true, fn: function (v) {
+          var qt = String(v.q).trim(), q = /^\d{1,4}$/.test(qt) ? parseInt(qt, 10) : NaN, e = String(v.e).trim();
+          if (qt !== "" && isNaN(q)) return "数は、0〜9999の整数で入力してください"; if (e !== "" && !okDate(e)) return "期限は、2026-12-20 のように入力してください";
+          if (qt === "") { delete f.qty; delete f.q0; delete f.unit } else { var up = f.qty === undefined || q > (f.q0 || 0); f.qty = q; f.unit = UNITS.indexOf(v.u) >= 0 ? v.u : "個"; if (up) f.q0 = Math.max(1, q) }
+          if (e && e !== f.exp) { f.exp = e; f.est = false }
+          save(); renderAll();
+        } }] });
+    },
+    fav: function (id, b) {   /* レシートがないとき: よく買う物を、1タップで「今日買った」ことにする */
+      var n = b.dataset.name, f = favList().filter(function (x) { return x.n === n })[0]; if (!f) return;
+      if (f.k === "日用品") addStock(n, today); else addFridge(n, today);
+      Object.keys(S.learn).forEach(function (key) { if (S.learn[key].n === n) S.learn[key].c++ });
+      pendingToast = n + "を、今日買ったものとして入れました";
+    },
+    stbuy: function (id) { var k = S.stock.filter(function (x) { return x.id === id })[0]; if (k) { var had = k.hist && k.hist.indexOf(today) >= 0; addStock(k.name, today); if (had && k.qty !== undefined) k.qty += (k.q0 || 1) } },
     stuse: function (id) {
       var k = S.stock.filter(function (x) { return x.id === id })[0]; if (!k) return;
       openDialog({ title: "使う量を選ぶ", msg: "目安の日数に反映します(買った間隔が記録されると、自動で、実際の買い方に合っていきます)。",
@@ -857,13 +974,23 @@
     var del = /del$/.test(b.dataset.a), snap = del ? JSON.stringify(S) : null;   /* 削除は、あとで元に戻せるように */
     act[b.dataset.a](b.dataset.id, b); save(); renderAll();
     if (snap && snap !== JSON.stringify(S)) showToast("削除しました", function () { S = withDef(JSON.parse(snap)); save(); renderAll() });
-    var AM = { stbuy: "買った日を記録しました", stshop: "買い物リストに追加しました" }; if (AM[b.dataset.a]) showToast(AM[b.dataset.a], null);
+    if (pendingToast) { showToast(pendingToast, null); pendingToast = "" }
+    var AM = { stbuy: "買った日を記録しました", stshop: "買い物リストに追加しました", shsug: "買い物リストに追加しました", shsugall: "買い物リストに追加しました" }; if (AM[b.dataset.a]) showToast(AM[b.dataset.a], null);
   });
 
   /* ---- フォーム ---- */
   $("frExpNote").addEventListener("click", function (e) { if (e.target.closest("[data-tidy]")) tidyExpired() });
   $("frSelBtn").addEventListener("click", function () { frSel = {}; renderFridge() });
   $("frCancel").addEventListener("click", function () { frSel = null; renderFridge() });
+  $("frUse").addEventListener("click", function () {   /* 選んだものを、まとめて「使った」(シャンプーと卵を同時に、など) */
+    var ids = Object.keys(frSel || {}).filter(function (k) { return frSel[k] }); if (!ids.length) return;
+    undoable(ids.length + "品を、使ったことにしました", function () {
+      S.fridge.filter(function (x) { return ids.indexOf(x.id) >= 0 }).forEach(function (f) { if (f.qty !== undefined && f.qty > 1) f.qty -= 1; else { logOut([f]); S.fridge = by(S.fridge, f.id) } });
+      frSel = null;
+    });
+  });
+  $("frFind").addEventListener("input", function () { frQ = $("frFind").value; renderFridge() });
+  $("frNear").addEventListener("click", function () { frNear = !frNear; renderFridge() });
   $("frAll").addEventListener("click", function () { frSel = {}; S.fridge.forEach(function (x) { frSel[x.id] = true }); renderFridge() });
   $("frExpired").addEventListener("click", function () {
     var old = S.fridge.filter(function (x) { return x.exp && diff(x.exp) < 0 });
@@ -918,6 +1045,7 @@
   });
   $("mealIn").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("mealSave").click() } });
   $("mealClear").addEventListener("click", function () { delete S.meals[today]; $("mealEdit").classList.add("hidden"); save(); renderMeal() });
+  $("mealSoon").addEventListener("click", function () { suggest("soon") });
   $("mealSug").addEventListener("click", function () { suggest() });
   $("mealOnly").addEventListener("click", function () { suggest(true) });
   $("schForm").addEventListener("submit", function (e) {
@@ -927,8 +1055,10 @@
   });
   $("frForm").addEventListener("submit", function (e) {
     e.preventDefault(); var n = $("frName").value.trim(); if (!n) return;
-    var ex = $("frExp").value; S.fridge.push({ id: uid(), name: n, exp: ex || addDays(today, shelfDays(n) || 7), est: !ex });
-    $("frName").value = ""; $("frExp").value = ""; $("sug").innerHTML = ""; save(); renderFridge();
+    var ex = $("frExp").value, o = { id: uid(), name: n, exp: ex || addDays(today, shelfDays(n) || 7), est: !ex }, qv = $("frQty").value.trim();
+    if (qv) { var qn = /^\d{1,4}$/.test(qv) ? parseInt(qv, 10) : NaN; if (isNaN(qn) || qn < 1) { showToast("数は、1〜9999の整数で入力してください", null); return } o.qty = qn; o.q0 = qn; o.unit = UNITS.indexOf($("frUnit").value) >= 0 ? $("frUnit").value : "個" }
+    S.fridge.push(o);
+    $("frName").value = ""; $("frExp").value = ""; $("frQty").value = ""; $("sug").innerHTML = ""; save(); renderFridge();
   });
   $("memo").value = S.memo;
   $("trashGrid").innerHTML = W.map(function (w, i) { return '<label>' + w + '<input type="text" data-d="' + i + '" placeholder="なし"></label>' }).join("");
@@ -950,11 +1080,16 @@
   $("stockForm").addEventListener("submit", function (e) {
     e.preventDefault(); var n = cleanStr($("stName").value, 50), cv = $("stCycle").value.trim(), c = /^\d{1,4}$/.test(cv) ? parseInt(cv, 10) : NaN;
     if (!n) return; if (cv && (isNaN(c) || c < 1 || c > 3650)) { showToast("日数は、1〜3650の整数で入力してください", null); return }
+    var sq = $("stQty").value.trim(), sqn = /^\d{1,4}$/.test(sq) ? parseInt(sq, 10) : NaN, smv = $("stMin").value.trim(), smn = /^\d{1,4}$/.test(smv) ? parseInt(smv, 10) : NaN;
+    if (sq && isNaN(sqn)) { showToast("残り数は、0〜9999の整数で入力してください", null); return } if (smv && isNaN(smn)) { showToast("「少ない」と感じる数は、0〜9999の整数で入力してください", null); return }
     addStock(n, $("stDate").value || today, isNaN(c) ? 0 : c, $("stUse").value);
+    if (sq) { var sk = S.stock.filter(function (x) { return x.name === n })[0]; if (sk) { sk.qty = sqn; sk.q0 = Math.max(1, sqn); sk.unit = UNITS.indexOf($("stUnit").value) >= 0 ? $("stUnit").value : "個"; sk.min = isNaN(smn) ? 1 : smn } }
+    $("stQty").value = ""; $("stMin").value = "";
     $("stName").value = ""; $("stCycle").value = ""; $("stUse").value = "ふつう"; save(); renderAll();
   });
   $("shopForm").addEventListener("submit", function (e) {
     e.preventDefault(); var n = $("shopIn").value.trim(); if (!n) return;
+    if (S.shop.some(function (x) { return x.name === n && !x.bought })) { $("shopIn").value = ""; showToast("すでにリストに入っています", null); return }
     S.shop.push({ id: uid(), name: n, bought: false }); $("shopIn").value = ""; save(); renderShop();
   });
   $("memo").addEventListener("input", function () { S.memo = $("memo").value; save() });
@@ -1335,12 +1470,14 @@
     });
   }
   function showRc(p, ai, note) {
-    rcItems = p.items.map(function (x) { return { name: x.name, price: x.price, kind: kindOf(x.name, x.aiKind) } });
+    var nLrn = 0;
+    rcItems = p.items.map(function (x) { var o = { name: x.name, price: x.price, kind: kindOf(x.name, x.aiKind), orig: x.name }, l = S.learn[x.name]; if (l) { o.name = l.n; o.kind = l.k; nLrn++ } return o });
     rcOrig = { ai: !!ai, retried: !!p.retried, total: p.total || 0, secs: 0, items: rcItems.map(function (x) { return x.name + "|" + x.price }) };   /* 読み取り直後の内容(あとで、どれだけ直したかを数える) */ $("rcRaw").textContent = (note ? "[" + note + "]\n" : "") + p.raw;
     $("rcTotal").value = p.total || ""; $("rcMemo").value = p.store || ""; $("rcDate").value = p.date || today;
     renderRc(); $("rcRes").classList.remove("hidden");
     $("rcMsg").textContent = !p.items.length ? (ai ? (p.total ? "AIで読み取りました。品物の一覧は、見つかりませんでした(支払い画面など、品物が載っていない画面では、合計と店名だけが入ります)。合計を確認して、登録してください" : "AIは、品物も合計も、見つけられませんでした。レシート全体が写るように、明るい場所で撮り直してください") : "品物を読み取れませんでした。レシート全体が写るように、明るい場所で撮り直してください")
       : (ai ? "AIで読み取りました。" : "簡易読み取りです(精度が低いため、必ず内容を確認してください)。") + (p.retried ? "合計が合わなかったため、AIが読み直しました。" : "") + (p.taxNote ? p.taxNote + "。" : "") + (p.date && p.date !== today ? "レシートの日付(" + (+p.date.slice(5, 7)) + "/" + (+p.date.slice(8)) + ")を、支出の日付に入れました。" : "") + (p.suspect ? "合計を読み取れませんでした。レシートの合計を、入力してください。" : "") + "内容を確認して登録してください";
+    if (nLrn) $("rcMsg").textContent = "前に直した名前・入れ先を、" + nLrn + "品に使いました。" + $("rcMsg").textContent;
   }
   /* ---- AIの利用上限(429)に達したとき: しばらくAIを呼ばず、すぐ簡易読み取りに切り替える ---- */
   function aiBlockUntil() { try { var t = +localStorage.getItem("ls_ai_block") || 0; return t > Date.now() ? t : 0 } catch (e) { return 0 } }
@@ -1416,11 +1553,25 @@
     var ok = L.filter(function (x) { return !x.c && !x.t }).length, sec = Math.round(L.reduce(function (a, x) { return a + (x.s || 0) }, 0) / L.length);
     el.textContent = "AIの読み取りの成績(この端末のみ・直近" + L.length + "回): 直さずに登録できたのは " + ok + "回、平均 " + sec + "秒";
   }
+  /* 覚える: 品物ごとの入れ先と、直した名前を、次のレシートから自動で使う */
+  function learnItem(key, name, kind) {
+    key = cleanStr(key, 50); name = cleanStr(name, 50); if (!key || !name) return;
+    var a = S.learn[key], b = S.learn[name];
+    S.learn[name] = { n: name, k: kind, c: (b ? b.c : 0) + 1 };
+    if (key !== name) S.learn[key] = { n: name, k: kind, c: (a ? a.c : 0) + 1 };
+    var ks = Object.keys(S.learn); if (ks.length > 1000) { ks.sort(function (x, y) { return S.learn[x].c - S.learn[y].c }).slice(0, ks.length - 1000).forEach(function (kk) { delete S.learn[kk] }) }
+  }
+  /* よく買う物: 覚えた品物を、買った回数の多い順に(入れ先が「入れない」のものは出さない) */
+  function favList() {
+    var m = {}; Object.keys(S.learn).forEach(function (key) { var l = S.learn[key]; if (l.k === "なし" || key !== l.n) return; m[l.n] = { n: l.n, k: l.k, c: l.c } });
+    return Object.keys(m).map(function (n) { return m[n] }).sort(function (a, b) { return b.c - a.c || a.n.localeCompare(b.n) }).slice(0, 8);
+  }
   function registerReceipt(a) {
     logRc(a);
     var d = $("rcDate").value || today, nf = 0, nd = 0, skip = 0;
     rcItems.forEach(function (x) {
       var nm = cleanStr(x.name, 50); if (!nm || x.price < 0) return;
+      learnItem(x.orig || x.name, nm, x.kind || "なし");
       if (x.kind === "食材") { if (addFridge(nm, d, x.price)) nf++; else skip++ } else if (x.kind === "日用品") { addStock(nm, d); nd++ }
     });
     S.exp.push({ id: uid(), date: d, amt: a, memo: cleanStr($("rcMemo").value, 100) || "レシート", cat: $("rcCat").value });
@@ -1575,7 +1726,7 @@
   var BASE = "https://www.gstatic.com/firebasejs/12.19.0/", A = null, F = null, auth = null, db = null, cuid = null, timer = null;
   var show = function (id, on) { $(id).classList.toggle("hidden", !on) };
   function setSync(t) { $("sync").textContent = t }
-  function withDef(o) { return Object.assign({ budget: 0, exp: [], todos: [], rec: [], meals: {}, sched: [], fridge: [], memo: "", shop: [], trash: {}, fixed: [], stock: [], codes: {} }, o) }
+  function withDef(o) { return Object.assign({ budget: 0, exp: [], todos: [], rec: [], meals: {}, sched: [], fridge: [], memo: "", shop: [], trash: {}, fixed: [], stock: [], codes: {}, learn: {} }, o) }
   var syncPaused = false, bannerFn = null;
   function showBanner(msg, fn, label) {
     $("banner").classList.toggle("hidden", !msg); $("bannerMsg").textContent = msg || ""; bannerFn = fn || null;
@@ -1615,7 +1766,7 @@
     (m.fl || []).forEach(function (e) { seen[fk(e)] = 1 }); (x.fl || []).forEach(function (e) { if (!seen[fk(e)]) { m.fl = m.fl || []; m.fl.push(e) } });
     if (!m.budget) m.budget = x.budget;
     if (x.memo && x.memo !== m.memo) m.memo = (m.memo ? m.memo + "\n---\n" : "") + x.memo; m.memo = m.memo.slice(0, 5000);
-    ["meals", "trash", "codes"].forEach(function (k) { Object.keys(x[k]).forEach(function (i) { if (!(i in m[k])) m[k][i] = x[k][i] }) });
+    ["meals", "trash", "codes", "learn"].forEach(function (k) { m[k] = m[k] || {}; Object.keys(x[k] || {}).forEach(function (i) { if (!(i in m[k])) m[k][i] = x[k][i] }) });
     return sanitizeState(m).state;
   }
   function useState(st, msg) { S = st; rollover(); $("memo").value = S.memo; renderAll(); setSync(msg) }

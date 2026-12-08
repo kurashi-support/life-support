@@ -1622,3 +1622,25 @@ form.row input[type=text] {
 .badge { background: none !important; border-radius: 14px; overflow: hidden; padding: 0; }
 .badge img { width: 100%; height: 100%; display: block; }
 .lico { display: block; width: 56px; height: 56px; border-radius: 14px; margin: 0 0 8px; }
+
+/* 買い物リスト: 区分けと買い時の候補 */
+.rows li.grp { background: none; box-shadow: none; border: 0; padding: 10px 2px 0; min-height: 0; font-size: 12px; font-weight: 700; color: var(--soft) }
+.shopsug { margin: 0 0 10px; padding: 10px; background: var(--teal-t); border-radius: 8px }
+.shopsug .chips { display: flex; flex-wrap: wrap; gap: 6px }
+
+/* 数・残りの量・検索 */
+.qty{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px;font-size:14px}
+.qty .qn b{font-size:17px}
+.qty.low .qn{color:#e0685d;font-weight:700}
+.qbar{display:inline-block;width:96px;height:8px;border-radius:4px;background:rgba(127,127,127,.3);overflow:hidden;vertical-align:middle}
+.qbar b{display:block;height:100%;background:#52b7a8;border-radius:4px}
+.qty.low .qbar b{background:#e0685d}
+.qbar.sm{width:44px;height:6px;margin-left:6px}
+.qn2{margin-left:6px;font-weight:700}
+#frFindRow input{flex:1;min-width:120px}
+#frNear.on{outline:2px solid #52b7a8}
+.stk-top{flex-wrap:wrap;gap:6px}
+.stk-top .btn.sm{padding:6px 10px;font-size:13px;min-height:34px}
+#fridge li{flex-wrap:wrap;gap:4px 8px;align-items:center}
+#fridge li .btn.sm{padding:4px 10px;font-size:13px;min-height:32px}
+#fridge li .linkbtn{font-size:13px}
