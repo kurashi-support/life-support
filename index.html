@@ -18,7 +18,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 
 <body>
@@ -241,34 +241,6 @@
         <p class="label" style="margin:8px 0 0">「いつ買ったか」を記録して、買い時をお知らせします。レシートを登録すると、自動で入ります。くわしくは「使い方」タブへ</p>
       </section>
 
-      <section class="card full" data-tab="shop" aria-labelledby="h-scan">
-        <div class="card-head"><span class="icon i-t" aria-hidden="true">🔍</span>
-          <h2 id="h-scan">バーコード・QRを読む</h2>
-        </div>
-        <div class="row" style="margin-top:0">
-          <button class="btn b-pri" id="scBtn" type="button">カメラで読む</button>
-          <button class="btn b-gh" id="scPhoto" type="button">写真から読む</button>
-          <button class="btn b-out hidden" id="scStop" type="button">カメラを止める</button>
-          <input type="file" id="scFile" accept="image/*" class="hidden">
-        </div>
-        <div id="scView" class="hidden" style="margin-top:10px;max-width:420px"></div>
-        <div id="scTmp" class="hidden"></div>
-        <p class="label" id="scMsg" style="margin:8px 0 0">商品のバーコードを読むと、名前を調べて、買い物リスト・冷蔵庫・日用品管理に入れられます</p>
-        <p class="label" id="scInfo" style="margin:4px 0 0;word-break:break-all"></p>
-        <div class="hidden" id="scRes">
-          <div class="row">
-            <input type="text" id="scName" placeholder="商品名" style="flex:1;min-width:160px">
-          </div>
-          <div class="row">
-            <button class="btn b-pri" type="button" data-sc="shop">買い物リストへ</button>
-            <button class="btn b-out" type="button" data-sc="fridge">冷蔵庫へ</button>
-            <button class="btn b-out" type="button" data-sc="stock">日用品に登録(今日買った)</button>
-          </div>
-          <p class="label" id="scCode" style="margin:6px 0 0"></p>
-        </div>
-        <p class="label" style="margin:8px 0 0">バーコードの読み取りは端末の中で行います。商品名を調べるときは、番号だけを Open Food Facts に送ります</p>
-      </section>
-
       <section class="card fold" data-tab="home" aria-labelledby="h-trash">
         <div class="card-head"><span class="icon i-g" aria-hidden="true">🗑️</span>
           <h2 id="h-trash">ゴミ出し</h2><button class="btn b-gh" id="trashBtn" type="button">曜日を設定</button>
@@ -351,6 +323,9 @@
         <div class="card-head"><span class="icon i-t" aria-hidden="true">📖</span>
           <h2 id="h-help">はじめに</h2>
         </div>
+        <div class="hfs"><figure class="hf"><img src="help/01_login.jpg" alt="ログイン画面" loading="lazy" width="320"><figcaption>① ログイン画面(ゲストでも使えます)</figcaption></figure>
+<figure class="hf"><img src="help/02_welcome.jpg" alt="最初の案内ダイアログ" loading="lazy" width="320"><figcaption>② 最初の案内。使い方をここで確認できます</figcaption></figure>
+</div>
         <ul class="hp">
           <li>Life Support は、お金・やること・予定・ごはん・買い物を、ひとつにまとめるアプリです。</li>
           <li>ホームの一番上に、今日のやること・次の予定・ゴミ出し・今夜のご飯のまとめが出ます。</li>
@@ -366,6 +341,7 @@
         </div>
         <details class="hp" open>
           <summary>🏠 ホーム</summary>
+          <figure class="hf"><img src="help/03_home.jpg" alt="ホーム画面" loading="lazy" width="320"><figcaption>ホーム: 今日使えるお金。金額を入れて「使った」を押すだけです</figcaption></figure>
           <ul>
             <li><b>今日の生活アシスト</b>: 保存されているデータから、今日やるとよいこと(期限が近い食材、買い時の日用品、予算など)を、最大3つ提案します。「あとで」「表示しない」も選べます。データがないときは、何も出しません。</li>
           <li><b>今日使えるお金</b>:
@@ -378,8 +354,10 @@
         </details>
         <details class="hp">
           <summary>🍚 ごはん</summary>
+          <figure class="hf"><img src="help/04_meal.jpg" alt="冷蔵庫の画面" loading="lazy" width="320"><figcaption>冷蔵庫の中身: 数と残りの目安が見えます。「使った(−1)」で1つ減ります。「直す」で名前・数・期限を直せます</figcaption></figure>
           <ul>
             <li><b>今日のご飯</b>: 「夜ご飯を決める」で入力します。「クリア」で消せます。</li>
+            <li><b>数と使った分</b>: 食材や日用品には「数」と「単位」(個・パック・本など)を入れられます。「使った(−1)」で1つ減り、0になると消えます。まとめて使ったときは「まとめて使った」を押します。日用品は、数が「少ない」ラインになると知らせます。レシートで登録すると、数も自動で入ります。</li>
             <li><b>冷蔵庫の中身</b>: 食材を入れて「追加」します。賞味期限は、空欄なら、食材の種類から目安を自動で入れます。期限が近いものは色が変わり、ホームのまとめにも出ます。期限が過ぎた食材は、勝手には消えず、「⚠ 期限が○日過ぎています」と表示されたまま、残ります。「整理する」か、×で消してください。</li>
           <li><b>期限・買い時の通知</b>: 冷蔵庫・日用品の「カレンダーで通知」を押すと、カレンダー用のファイルができます。スマホで開いて追加すると、アプリを閉じていても、決めた時刻(例:期限の1日前の朝8時)に、カレンダーから通知が来ます。「Life Support」という専用のカレンダーに追加すると、更新のときに、整理しやすくなります。食材や日用品が変わると、ホームで「カレンダーの更新」をお知らせします。</li>
             <li><b>冷蔵庫から提案</b>: 期限が近い食材を優先して、作れそうな料理を出します。足りない食材は「足りない食材を追加」で買い物リストに入れられます。</li>
@@ -388,17 +366,18 @@
         </details>
         <details class="hp">
           <summary>🛒 買い物</summary>
+          <figure class="hf"><img src="help/05_shop.jpg" alt="買い物リストの画面" loading="lazy" width="320"><figcaption>買い物リスト: 「よく買う物」を押すだけで、レシートなしでも入ります</figcaption></figure>
+<figure class="hf"><img src="help/05b_stock.jpg" alt="日用品管理の画面" loading="lazy" width="320"><figcaption>日用品: 数が少なくなると「少なくなりました」と出て、買い物リストへ入れられます</figcaption></figure>
           <ul>
             <li><b>買い物リスト</b>: 買うものを追加して、買ったらチェックします。「購入済みを冷蔵庫・日用品へ移す」で、食材は冷蔵庫(賞味期限の目安つき)に、日用品は日用品管理に移せます。</li>
             <li><b>日用品管理</b>:
               シャンプーや洗剤などを、「いつ買ったか」で管理します。レシートを登録すると、自動で入ります。買うたびに日付が記録され、あなたの買った間隔から、目安の日数が自動で変わります(夏と冬で使う量が変わっても、合わせます)。目安の日数がたつと「そろそろ買い時」と出ます。買ったら「買った」を押します。使う量(髪が長い・家族で使うなど)も選べます。「目安…」「使う量…」をタップすると、自分で直せます。
             </li>
-            <li><b>バーコード・QRを読む</b>:
-              「カメラで読む」か「写真から読む」で、商品のバーコードを読み取ります。商品名を確認して、買い物リスト・冷蔵庫・日用品管理のどれかに入れます。一度入れた商品は、次から名前が自動で出ます。</li>
           </ul>
         </details>
         <details class="hp">
           <summary>💴 家計</summary>
+          <figure class="hf"><img src="help/07_receipt.jpg" alt="レシート読み取り結果の画面" loading="lazy" width="320"><figcaption>レシート読み取りの結果: 品物・数・金額が自動で入ります。違うところは、その場で直せます</figcaption></figure>
           <ul>
             <li><b>レシート読み取り</b>: 「レシートを撮る・選ぶ」で写真を選ぶと、品物と金額(税込)の一覧が出ます。名前や金額は直せて、足りない品物は「＋
               品物を1行追加」で足せます。いらない行は×で消せます。合計がレシートとちがうときは、差額が表示され、ボタンで調整できます。読み取れないときは「手入力で登録」も使えます。品物ごとに、「冷蔵庫へ」「日用品へ」「入れない」を選べます(自動で選ばれます)。確認したら「今日の支出に登録」を押すと、支出に加えて、冷蔵庫(賞味期限は目安)と日用品にも入ります。
@@ -477,7 +456,6 @@
           <li>ログインすると、同じデータが、クラウド(Google の Firebase・Cloud Firestore)にも保存され、別の端末でも使えます。メールアドレスとパスワードは、Firebase の認証サービスが管理し、このアプリは、パスワードを保存しません。</li>
           <li>レシートの写真は、「AIで読み取る」ときだけ、確認のうえで、Google の AI(Gemini)に送られます。アプリには保存しません。「送らない」を選ぶと、端末の中だけで読み取ります。</li>
           <li>AIを使うときは、不正な利用を防ぐために、Google の App Check(reCAPTCHA)も使われます。</li>
-          <li>バーコードの商品名を調べるときは、バーコードの番号だけが、Open Food Facts に送られます。</li>
           <li>読み取り用の部品(Tesseract.js など)は配信サービス(jsDelivr)から、文字の形(フォント)は Google Fonts から読み込みます。</li>
           <li>カレンダー通知のファイルは、端末の中で作られ、外には送られません。</li>
           <li>このアプリには、広告や、アクセス解析の仕組みは、入れていません。</li>
@@ -527,7 +505,7 @@
     </footer>
   </div>
 
-  <script src="script.js?v=32"></script>
+  <script src="script.js?v=33"></script>
   <script src="push.js?v=2"></script>
 
 </body>

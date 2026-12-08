@@ -3,7 +3,7 @@
            ネットがないときだけ、前に保存したファイルを使う。
    Firebase・フォント・AIなど、外部の通信には、いっさい触らない。
    通知(Web Push)は、下の push と notificationclick で、受け取って表示する。 */
-const CACHE = "life-support-v4";   /* 保存するファイルの一覧を変えたときは、この番号を上げる */
+const CACHE = "life-support-v5";   /* 保存するファイルの一覧を変えたときは、この番号を上げる */
 const SHELL = ["./", "index.html", "style.css", "script.js", "push.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 function key(url) { const u = new URL(url); return u.origin + u.pathname }   /* ?v=○ の違いを、同じものとして扱う */
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));

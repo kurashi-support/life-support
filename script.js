@@ -1,7 +1,7 @@
 /* ==========================================================
    Life Support  script.js(動き・処理)
    - 保存と読み込み / 日付の更新 / 各機能(お金・ToDo・予定・冷蔵庫など)
-   - レシート読み取り / バーコード・QR / Firebase(ログインとクラウド保存)
+   - レシート読み取り / Firebase(ログインとクラウド保存)
    ========================================================== */
 
 (function () {
@@ -277,21 +277,24 @@
     return { c: Math.max(7, Math.round(base * f * u)), src: (f === 1 && u === 1) ? "標準の目安" : u !== 1 ? "季節・使う量で調整" : "季節で調整" };
   }
   /* 日用品: 「いつ買ったか」を記録する(残りの量は、システムからは分からないため) */
-  function addStock(name, date, cycle, use) {
-    var k = S.stock.filter(function (x) { return x.name === name })[0], b = dailyDays(name) || 30;
-    if (!k) { k = { id: uid(), name: name, bought: date, hist: [], base: b, cycle: b }; S.stock.push(k) }
+  function addStock(name, date, cycle, use, qty) {   /* qty: 買った個数(レシートから)。新しい日用品なら、数えはじめる(「少ない」は、0個から) */
+    var k = S.stock.filter(function (x) { return x.name === name })[0], b = dailyDays(name) || 30, isNew = !k;
+    if (!k) { k = { id: uid(), name: name, bought: date, hist: [], base: b, cycle: b }; S.stock.push(k); if (qty > 0) { k.qty = qty; k.q0 = qty; k.unit = "個"; k.min = 0 } }
     if (!k.hist) k.hist = [k.bought];
-    if (k.hist.indexOf(date) < 0) { k.hist.push(date); if (k.qty !== undefined) k.qty += (k.q0 || 1) }   /* 数を数えている日用品は、買った分だけ増やす */
+    if (k.hist.indexOf(date) < 0) { k.hist.push(date); if (k.qty !== undefined && !isNew) k.qty += (qty > 0 ? qty : (k.q0 || 1)) }   /* 数を数えている日用品は、買った分だけ増やす */
     k.hist.sort(); k.bought = k.hist[k.hist.length - 1];
     if (cycle) { k.manual = true; k.cycle = cycle }
     if (use && (use !== "ふつう" || !k.use)) k.use = use;
     S.shop = S.shop.filter(function (x) { return !(x.name === name && !x.bought) });
   }
   /* 冷蔵庫: 賞味期限は、食材の種類から目安を自動で入れる */
-  function addFridge(name, date, price) {   /* price: レシートの金額(分かるときだけ) */
+  function addFridge(name, date, price, qty) {   /* price: レシートの金額(分かるときだけ) / qty: 買った個数(レシートから) */
     var ex = addDays(date, shelfDays(name) || 7); if (ex < today) return false;
     var f = S.fridge.filter(function (x) { return x.name === name })[0];
-    if (f) { f.exp = ex; f.est = true; if (price > 0) f.price = price } else { var o = { id: uid(), name: name, exp: ex, est: true }; if (price > 0) o.price = price; S.fridge.push(o) }
+    if (f) {
+      f.exp = ex; f.est = true; if (price > 0) f.price = price;
+      if (qty > 0) { f.qty = (f.qty || 0) + qty; f.q0 = f.qty; f.unit = f.unit || "個" }
+    } else { var o = { id: uid(), name: name, exp: ex, est: true }; if (price > 0) o.price = price; if (qty > 0) { o.qty = qty; o.q0 = qty; o.unit = "個" } S.fridge.push(o) }
     return true;
   }
   /* 冷蔵庫から消した食材を記録する: 期限内に使い切れたか(ok)、期限を過ぎていたか(exp)。食品ロスの推定に使う */
@@ -1270,6 +1273,7 @@
       var k = x.kind || "なし";
       return '<li><input type="text" class="tx" data-n="' + i + '" value="' + esc(x.name) + '" placeholder="商品名">' +
         '<select data-k="' + i + '" aria-label="入れ先">' + KS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === k ? " selected" : "") + '>' + o[1] + '</option>' }).join("") + '</select>' +
+        '<input type="number" data-q="' + i + '" value="' + (x.qty || 1) + '" min="1" max="99" inputmode="numeric" aria-label="個数" title="個数" style="width:52px;text-align:right">' +
         '<input type="number" data-p="' + i + '" value="' + x.price + '" placeholder="金額" inputmode="numeric" style="width:96px;text-align:right" aria-label="税込金額"><button class="x" type="button" data-rm="' + i + '" aria-label="この行を消す">×</button></li>';
     }).join("") : '<li><p class="empty">品物は読み取れませんでした(合計は使えます)</p></li>';
     rcSumText();
@@ -1282,6 +1286,7 @@
       if (kk !== "なし" && (it.kind || "なし") === "なし") { it.kind = kk; var sel = t.parentNode.querySelector("select"); if (sel) sel.value = kk }
     }
     if (t.dataset.k !== undefined) rcItems[+t.dataset.k].kind = t.value;
+    if (t.dataset.q !== undefined) { var qv = parseInt(t.value, 10); rcItems[+t.dataset.q].qty = qv >= 1 && qv <= 99 ? qv : 1 }
     if (t.dataset.p !== undefined) { rcItems[+t.dataset.p].price = parseYen(t.value, -MAXYEN) || 0; rcSumText() }
   });
   $("rcItems").addEventListener("click", function (e) {
@@ -1318,7 +1323,7 @@
       var ai = m[1].getAI(app, { backend: new m[1].GoogleAIBackend() });
       var gc = {
         responseMimeType: "application/json",
-        responseSchema: Sc.object({ properties: { store: Sc.string(), date: Sc.string(), total: Sc.number(), subtotal: Sc.number(), taxIncluded: Sc.boolean(), items: Sc.array({ items: Sc.object({ properties: { name: Sc.string(), price: Sc.number(), rate: Sc.number(), kind: Sc.string() } }) }) } })
+        responseSchema: Sc.object({ properties: { store: Sc.string(), date: Sc.string(), total: Sc.number(), subtotal: Sc.number(), taxIncluded: Sc.boolean(), items: Sc.array({ items: Sc.object({ properties: { name: Sc.string(), price: Sc.number(), rate: Sc.number(), qty: Sc.number(), kind: Sc.string() } }) }) } })
       };
       if (level !== "plain") gc.thinkingConfig = { thinkingLevel: (m[1].ThinkingLevel && m[1].ThinkingLevel[level]) || level };
       return m[1].getGenerativeModel(ai, { model: AI_MODEL, generationConfig: gc });
@@ -1330,6 +1335,7 @@
   var AI_PROMPT = "これはレシートの写真です(斜め・遠い・ピンぼけ・指や背景が写っていることがあります)。買った品物だけを読み取り、JSONで返してください。\n" +
     "【含めるもの】食品に限らず、日用品・衣類・本・飲食店の料理・サービスなど、購入した品物の行すべて。\n" +
     "【含めないもの】店名、住所、電話番号、日付、時刻、レシート番号、お客様番号、レジ番号、担当者、登録番号(Tで始まる番号)、「イートイン」「テイクアウト」などの区分、小計、合計、内税・外税、税率ごとの対象額、お預り、お釣り、支払方法(現金・カード・交通系IC・QR決済・電子マネー)、残高、ポイント、クーポン、広告・アンケート・クイズなどの文章。\n" +
+    "【数量】qty は、その品物の買った個数(整数)です。「(2個 X 単129)」のような行があれば、その個数です。書かれていなければ 1 にします。\n" +
     "【金額】price は、その品物の金額(円の整数)です。商品名と金額の間に、数量だけ(「1」「2」など)が書かれている場合、その数字は price ではありません。数量が2以上なら、その行の合計金額を price にします。値引き・割引の行は、直前の品物の金額から引いた額にして、別の行にはしません。\n" +
     "【税】taxIncluded は、品物の金額が税込で印字されている(内税)なら true、税抜(外税)で印字され、税が最後にまとめて加算されているなら false です。rate は、その品物の消費税率(8 または 10)です。「軽」「※」などの軽減税率の印や、税率ごとの内訳から判断し、分からなければ 10 にします。\n" +
     "【種類】kind は、品物の種類です。「食材」(冷蔵庫に入れる食品)、「日用品」(シャンプー・洗剤・ティッシュなどの消耗品)、「その他」のどれかにします。\n" +
@@ -1388,7 +1394,7 @@
     var d = parseJSONLoose(txt), excl = d.taxIncluded === false;
     var items = (d.items || []).map(function (x) {
       var p = Math.round(Number(x.price)), rt = Number(x.rate) === 8 ? 8 : 10, ex = excl ? p * (100 + rt) / 100 : p;
-      return { name: String(x.name || "").trim(), aiKind: String(x.kind || "").trim(), ex: ex, price: Math.floor(ex) };
+      return { name: String(x.name || "").trim(), aiKind: String(x.kind || "").trim(), ex: ex, price: Math.floor(ex), qty: Math.max(1, Math.min(99, Math.round(Number(x.qty)) || 1)) };
     }).filter(function (x) { return x.name && x.price > 0 && x.price <= 1000000 });
     var total = Math.round(Number(d.total)) || 0, sub = Math.round(Number(d.subtotal)) || 0, note = "";
     if (excl) { note = "税抜の金額を税込に換算しました"; items = allocTax(items, total) }
@@ -1471,7 +1477,7 @@
   }
   function showRc(p, ai, note) {
     var nLrn = 0;
-    rcItems = p.items.map(function (x) { var o = { name: x.name, price: x.price, kind: kindOf(x.name, x.aiKind), orig: x.name }, l = S.learn[x.name]; if (l) { o.name = l.n; o.kind = l.k; nLrn++ } return o });
+    rcItems = p.items.map(function (x) { var o = { name: x.name, price: x.price, qty: x.qty || 1, kind: kindOf(x.name, x.aiKind), orig: x.name }, l = S.learn[x.name]; if (l) { o.name = l.n; o.kind = l.k; nLrn++ } return o });
     rcOrig = { ai: !!ai, retried: !!p.retried, total: p.total || 0, secs: 0, items: rcItems.map(function (x) { return x.name + "|" + x.price }) };   /* 読み取り直後の内容(あとで、どれだけ直したかを数える) */ $("rcRaw").textContent = (note ? "[" + note + "]\n" : "") + p.raw;
     $("rcTotal").value = p.total || ""; $("rcMemo").value = p.store || ""; $("rcDate").value = p.date || today;
     renderRc(); $("rcRes").classList.remove("hidden");
@@ -1572,7 +1578,7 @@
     rcItems.forEach(function (x) {
       var nm = cleanStr(x.name, 50); if (!nm || x.price < 0) return;
       learnItem(x.orig || x.name, nm, x.kind || "なし");
-      if (x.kind === "食材") { if (addFridge(nm, d, x.price)) nf++; else skip++ } else if (x.kind === "日用品") { addStock(nm, d); nd++ }
+      if (x.kind === "食材") { if (addFridge(nm, d, x.price, x.qty || 1)) nf++; else skip++ } else if (x.kind === "日用品") { addStock(nm, d, 0, "", x.qty || 1); nd++ }
     });
     S.exp.push({ id: uid(), date: d, amt: a, memo: cleanStr($("rcMemo").value, 100) || "レシート", cat: $("rcCat").value });
     save(); renderAll(); $("rcRes").classList.add("hidden");
@@ -1615,77 +1621,6 @@
     else { ta.focus(); ta.select(); var ok = false; try { ok = document.execCommand("copy") } catch (e) { } done(ok) }
   });
   $("diagClear").addEventListener("click", function () { try { localStorage.removeItem("ls_errors"); localStorage.removeItem("ls_ai_last") } catch (e) { } $("diagOut").value = ""; $("diagOut").classList.add("hidden"); showToast("エラーの記録を消しました", null) });
-
-  /* ---- バーコード・QR読み取り ---- */
-  var scLib = null, scQr = null, scCode = "";
-  function loadSC() {
-    if (window.Html5Qrcode) return Promise.resolve();
-    return scLib = scLib || new Promise(function (ok, ng) {
-      var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; sc.onload = ok; sc.onerror = function () { scLib = null; ng() }; document.head.appendChild(sc);
-    });
-  }
-  function scFmt() { var F = Html5QrcodeSupportedFormats; return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.QR_CODE] }
-  function scEnd() {
-    var q = scQr; scQr = null; $("scStop").classList.add("hidden");
-    var hide = function () { $("scView").classList.add("hidden") };
-    if (q) q.stop().then(function () { q.clear(); hide() }).catch(hide); else hide();
-  }
-  function scShow(name, msg) {
-    $("scName").value = name; $("scCode").textContent = /^\d{8,14}$/.test(scCode) ? "バーコード: " + scCode : "";
-    $("scRes").classList.remove("hidden"); $("scMsg").textContent = msg;
-  }
-  function scLookup(code) {
-    var ac = new AbortController(), t = setTimeout(function () { ac.abort() }, 8000);
-    return fetch("https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=product_name,product_name_ja,brands,quantity", { signal: ac.signal })
-      .then(function (r) { return r.json() }).then(function (d) {
-        clearTimeout(t); var p = d && d.product; if (!p) return "";
-        var n = (p.product_name_ja || p.product_name || "").trim(); if (!n) return "";
-        var b = (p.brands || "").split(",")[0].trim();
-        return (b && n.indexOf(b) < 0 ? b + " " : "") + n + (p.quantity ? " " + p.quantity : "");
-      }).catch(function () { clearTimeout(t); return "" });
-  }
-  function handleCode(code) {
-    scCode = code; $("scRes").classList.add("hidden"); $("scInfo").textContent = "";
-    if (/^https?:\/\//i.test(code)) {
-      var a = document.createElement("a"); a.href = code; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = code.length > 70 ? code.slice(0, 70) + "…" : code;
-      $("scInfo").appendChild(a); $("scMsg").textContent = "QRコードのリンクを読み取りました(開くかどうかは、中身を確認してから選んでください)"; return;
-    }
-    if (!/^\d{8,14}$/.test(code)) { $("scInfo").textContent = code.slice(0, 120); $("scMsg").textContent = "商品のバーコードではないようです。読み取った内容を表示しています"; return }
-    S.codes = S.codes || {};
-    if (S.codes[code]) { scShow(S.codes[code], "登録済みの商品です。入れ先を選んでください"); return }
-    $("scMsg").textContent = "商品を調べています…";
-    scLookup(code).then(function (n) { scShow(n, n ? "見つかりました。名前を確認して、入れ先を選んでください" : "データベースに見つかりませんでした。名前を入力すると、次から自動で出ます") });
-  }
-  $("scBtn").addEventListener("click", function () {
-    if (scQr) return; $("scMsg").textContent = "カメラを準備中…"; $("scRes").classList.add("hidden"); $("scInfo").textContent = "";
-    loadSC().then(function () {
-      $("scView").classList.remove("hidden"); $("scStop").classList.remove("hidden");
-      scQr = new Html5Qrcode("scView", { formatsToSupport: scFmt(), verbose: false });
-      return scQr.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 160 } }, function (t) { if (scQr) { scEnd(); handleCode(String(t).trim()) } }, function () { });
-    }).then(function () { $("scMsg").textContent = "バーコードを枠の中に入れてください" })
-      .catch(function () { scQr = null; scEnd(); $("scMsg").textContent = "カメラを使えませんでした。ブラウザのカメラ許可を確認するか、「写真から読む」を使ってください" });
-  });
-  $("scStop").addEventListener("click", function () { scEnd(); $("scMsg").textContent = "カメラを止めました" });
-  $("scPhoto").addEventListener("click", function () { $("scFile").click() });
-  $("scFile").addEventListener("change", function (e) {
-    var f = e.target.files[0]; if (!f) return; e.target.value = ""; $("scMsg").textContent = "読み取り中…";
-    loadSC().then(function () {
-      var q = new Html5Qrcode("scTmp", { formatsToSupport: scFmt(), verbose: false });
-      return q.scanFile(f, false).then(function (t) { try { q.clear() } catch (x) { } return t });
-    }).then(function (t) { handleCode(String(t).trim()) })
-      .catch(function () { $("scMsg").textContent = "バーコードを読み取れませんでした。バーコードを大きく、ピントを合わせて撮り直してください" });
-  });
-  $("scRes").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-sc]"); if (!b) return;
-    var nm = $("scName").value.trim(); if (!nm) { $("scMsg").textContent = "商品名を入力してください"; return }
-    S.codes = S.codes || {}; if (/^\d{8,14}$/.test(scCode)) S.codes[scCode] = nm;
-    var d = b.dataset.sc, msg;
-    if (d === "shop") { if (!S.shop.some(function (x) { return x.name === nm && !x.bought })) S.shop.push({ id: uid(), name: nm, bought: false }); msg = "買い物リストに追加しました" }
-    else if (d === "fridge") { addFridge(nm, today); msg = "冷蔵庫に追加しました。賞味期限は目安で入れています(ごはんタブで確認できます)" }
-    else { addStock(nm, today); msg = "日用品に登録しました(今日買った日として記録します)" }
-    save(); renderAll(); $("scRes").classList.add("hidden"); $("scMsg").textContent = msg;
-  });
-  document.querySelector(".tabs").addEventListener("click", function () { if (scQr) scEnd() });
 
   /* ---- 入力欄の名前を、欄の上に小さく残す ---- */
   function labelize() {
