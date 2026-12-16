@@ -18,7 +18,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 
 <body>
@@ -85,6 +85,14 @@
     </nav>
 
     <main class="grid" id="main">
+      <section class="card full hidden" id="firstCard" data-tab="home" aria-labelledby="h-first">
+        <div class="card-head"><span class="icon i-t" aria-hidden="true">🚀</span>
+          <h2 id="h-first">はじめの3ステップ</h2><span class="label" id="firstProg"></span>
+        </div>
+        <ul class="first-list" id="firstList"></ul>
+        <div class="row"><button class="linkbtn" id="firstOff" type="button">もう表示しない</button></div>
+      </section>
+
       <section class="card full" data-tab="home" aria-labelledby="h-money">
         <div class="card-head"><span class="icon i-t" aria-hidden="true">💴</span>
           <h2 id="h-money">今日使えるお金</h2>
@@ -176,6 +184,23 @@
         </form>
       </section>
 
+      <section class="card full" data-tab="meal" aria-labelledby="h-plan">
+        <div class="card-head"><span class="icon i-t" aria-hidden="true">📅</span>
+          <h2 id="h-plan">数日分の献立</h2>
+        </div>
+        <p class="label" style="margin:0 0 8px">冷蔵庫の中身と期限から、期限が近い食材を先に使う献立を、自動で考えます</p>
+        <div class="row" style="margin-top:0">
+          <select id="planDays" aria-label="日数"><option value="1">今日だけ</option><option value="3">3日分</option><option value="5" selected>5日分</option><option value="7">7日分</option></select>
+          <button class="btn b-pri" id="planMake" type="button">献立を作る</button>
+        </div>
+        <ul class="sug" id="planList"></ul>
+        <div class="row">
+          <button class="btn b-pri hidden" id="planApply" type="button">この献立にする</button>
+          <button class="btn b-out hidden" id="planMiss" type="button">足りない食材を買い物リストへ</button>
+          <button class="btn b-gh hidden" id="planCancel" type="button">やめる</button>
+        </div>
+      </section>
+
       <section class="card" data-tab="meal" aria-labelledby="h-fr">
         <div class="card-head"><span class="icon i-g" aria-hidden="true">🧊</span>
           <h2 id="h-fr">冷蔵庫の中身</h2>
@@ -184,7 +209,6 @@
         <p class="frnote hidden" id="frExpNote" role="status"></p>
         <div class="row hidden" id="frFindRow"><input type="search" id="frFind" placeholder="食材をさがす" aria-label="食材をさがす"><button class="btn b-gh sm" id="frNear" type="button" aria-pressed="false">期限が近いものだけ</button><small class="label" id="frCount"></small></div>
         <ul class="chips" id="fridge"></ul>
-        <div class="row"><button class="btn b-gh sm" id="remFr" type="button">🔔 期限をカレンダーで通知</button></div>
         <div class="row hidden" id="frBulk">
           <button class="btn b-gh sm" id="frAll" type="button">全部選ぶ</button>
           <button class="btn b-gh sm" id="frExpired" type="button">期限切れを選ぶ</button>
@@ -222,7 +246,6 @@
           <h2 id="h-stock">日用品管理</h2>
         </div>
         <ul class="rows" id="stockList"></ul>
-        <div class="row"><button class="btn b-gh sm" id="remSt" type="button">🔔 買い時をカレンダーで通知</button></div>
         <form class="row" id="stockForm">
           <input type="text" id="stName" placeholder="日用品(例:シャンプー)" required>
           <select id="stUse" aria-label="使う量">
@@ -359,7 +382,8 @@
             <li><b>今日のご飯</b>: 「夜ご飯を決める」で入力します。「クリア」で消せます。</li>
             <li><b>数と使った分</b>: 食材や日用品には「数」と「単位」(個・パック・本など)を入れられます。「使った(−1)」で1つ減り、0になると消えます。まとめて使ったときは「まとめて使った」を押します。日用品は、数が「少ない」ラインになると知らせます。レシートで登録すると、数も自動で入ります。</li>
             <li><b>冷蔵庫の中身</b>: 食材を入れて「追加」します。賞味期限は、空欄なら、食材の種類から目安を自動で入れます。期限が近いものは色が変わり、ホームのまとめにも出ます。期限が過ぎた食材は、勝手には消えず、「⚠ 期限が○日過ぎています」と表示されたまま、残ります。「整理する」か、×で消してください。</li>
-          <li><b>期限・買い時の通知</b>: 冷蔵庫・日用品の「カレンダーで通知」を押すと、カレンダー用のファイルができます。スマホで開いて追加すると、アプリを閉じていても、決めた時刻(例:期限の1日前の朝8時)に、カレンダーから通知が来ます。「Life Support」という専用のカレンダーに追加すると、更新のときに、整理しやすくなります。食材や日用品が変わると、ホームで「カレンダーの更新」をお知らせします。</li>
+          <li><b>期限・買い時の通知</b>: ログインして、ページの一番下の「通知をオンにする」を押すと、期限が近い食材や買い時の日用品を、アプリを閉じていても、通知でお知らせします。「通知のテスト」で、届くか確かめられます。</li>
+            <li><b>数日分の献立</b>: 「ごはん」タブで、「今日だけ」「3日分」「5日分」「7日分」から選んで「献立を作る」を押すと、期限が近い食材から先に使う献立を考えます。「変える」で別の料理に変えられ、「この献立にする」で、その日の「今日のご飯」に入ります。足りない食材は、まとめて買い物リストに入れられます。</li>
             <li><b>冷蔵庫から提案</b>: 期限が近い食材を優先して、作れそうな料理を出します。足りない食材は「足りない食材を追加」で買い物リストに入れられます。</li>
             <li><b>食材だけで作れる料理</b>: 冷蔵庫にある食材だけで作れる料理を出します。</li>
           </ul>
@@ -457,7 +481,6 @@
           <li>レシートの写真は、「AIで読み取る」ときだけ、確認のうえで、Google の AI(Gemini)に送られます。アプリには保存しません。「送らない」を選ぶと、端末の中だけで読み取ります。</li>
           <li>AIを使うときは、不正な利用を防ぐために、Google の App Check(reCAPTCHA)も使われます。</li>
           <li>読み取り用の部品(Tesseract.js など)は配信サービス(jsDelivr)から、文字の形(フォント)は Google Fonts から読み込みます。</li>
-          <li>カレンダー通知のファイルは、端末の中で作られ、外には送られません。</li>
           <li>このアプリには、広告や、アクセス解析の仕組みは、入れていません。</li>
           <li>データは、画面の×や、バックアップの読み込みで、消せます。アカウントそのものを消す機能は、まだありません。</li>
         </ul>
@@ -505,7 +528,7 @@
     </footer>
   </div>
 
-  <script src="script.js?v=34"></script>
+  <script src="script.js?v=37"></script>
   <script src="push.js?v=2"></script>
 
 </body>

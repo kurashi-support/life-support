@@ -129,7 +129,7 @@
   }
   S = sanitizeState(S).state;
 
-  var RECIPES = [["親子丼", ["卵", "鶏肉", "玉ねぎ", "ご飯"]], ["野菜炒め", ["キャベツ", "にんじん", "豚肉", "もやし", "ピーマン"]], ["オムライス", ["卵", "ご飯", "玉ねぎ", "ケチャップ", "鶏肉"]], ["カレー", ["じゃがいも", "にんじん", "玉ねぎ", "豚肉", "カレールー"]], ["豚汁", ["豚肉", "大根", "にんじん", "味噌", "じゃがいも"]], ["チャーハン", ["ご飯", "卵", "ネギ", "ハム"]], ["焼きそば", ["麺", "キャベツ", "豚肉", "もやし"]], ["ナポリタン", ["パスタ", "玉ねぎ", "ピーマン", "ソーセージ", "ケチャップ"]], ["肉じゃが", ["じゃがいも", "牛肉", "玉ねぎ", "にんじん"]], ["卵かけご飯と味噌汁", ["卵", "ご飯", "味噌", "豆腐"]], ["麻婆豆腐", ["豆腐", "ひき肉", "ネギ"]], ["きのこパスタ", ["パスタ", "きのこ", "ベーコン"]], ["卵焼き", ["卵"]], ["味噌汁", ["味噌", "豆腐", "ネギ"]], ["納豆ご飯", ["納豆", "ご飯"]], ["ハムエッグ", ["ハム", "卵"]], ["玉ねぎと卵の炒め物", ["玉ねぎ", "卵"]], ["野菜スープ", ["キャベツ", "にんじん", "玉ねぎ"]], ["豚の生姜焼き", ["豚肉", "玉ねぎ", "生姜"]], ["豚キムチ", ["豚肉", "キムチ"]], ["ツナマヨおにぎり", ["ご飯", "ツナ", "マヨネーズ"]], ["にんじんしりしり", ["にんじん", "卵", "ツナ"]], ["お好み焼き", ["キャベツ", "卵", "小麦粉", "豚肉"]], ["豆腐ステーキ", ["豆腐", "ネギ"]], ["回鍋肉", ["キャベツ", "豚肉", "ピーマン"]], ["鶏の照り焼き", ["鶏肉"]], ["肉豆腐", ["牛肉", "豆腐", "ネギ"]], ["スクランブルエッグ", ["卵", "牛乳", "バター"]], ["冷ややっこ", ["豆腐", "ネギ"]], ["焼きうどん", ["うどん", "キャベツ", "豚肉"]], ["ほうれん草のおひたし", ["ほうれん草"]], ["きのこの味噌汁", ["きのこ", "味噌", "豆腐"]], ["ミートソースパスタ", ["パスタ", "ひき肉", "玉ねぎ", "トマト"]], ["クリームシチュー", ["じゃがいも", "にんじん", "玉ねぎ", "鶏肉", "牛乳"]], ["鮭のバター焼き", ["鮭", "バター"]], ["フレンチトースト", ["パン", "卵", "牛乳"]], ["サラダ", ["レタス", "トマト", "きゅうり"]], ["鶏のから揚げ", ["鶏肉"]], ["キャベツと卵の炒め物", ["キャベツ", "卵"]], ["チーズオムレツ", ["卵", "チーズ"]], ["ひき肉とキャベツの炒め物", ["ひき肉", "キャベツ"]]];
+  var RECIPES = [["親子丼", ["卵", "鶏肉", "玉ねぎ", "ご飯"]], ["野菜炒め", ["キャベツ", "にんじん", "豚肉", "もやし", "ピーマン"]], ["オムライス", ["卵", "ご飯", "玉ねぎ", "ケチャップ", "鶏肉"]], ["カレー", ["じゃがいも", "にんじん", "玉ねぎ", "豚肉", "カレールー"]], ["豚汁", ["豚肉", "大根", "にんじん", "味噌", "じゃがいも"]], ["チャーハン", ["ご飯", "卵", "ネギ", "ハム"]], ["焼きそば", ["麺", "キャベツ", "豚肉", "もやし"]], ["ナポリタン", ["パスタ", "玉ねぎ", "ピーマン", "ソーセージ", "ケチャップ"]], ["肉じゃが", ["じゃがいも", "牛肉", "玉ねぎ", "にんじん"]], ["卵かけご飯と味噌汁", ["卵", "ご飯", "味噌", "豆腐"]], ["麻婆豆腐", ["豆腐", "ひき肉", "ネギ"]], ["きのこパスタ", ["パスタ", "きのこ", "ベーコン"]], ["卵焼き", ["卵"]], ["味噌汁", ["味噌", "豆腐", "ネギ"]], ["納豆ご飯", ["納豆", "ご飯"]], ["ハムエッグ", ["ハム", "卵"]], ["玉ねぎと卵の炒め物", ["玉ねぎ", "卵"]], ["野菜スープ", ["キャベツ", "にんじん", "玉ねぎ"]], ["豚の生姜焼き", ["豚肉", "玉ねぎ", "生姜"]], ["豚キムチ", ["豚肉", "キムチ"]], ["ツナマヨおにぎり", ["ご飯", "ツナ", "マヨネーズ"]], ["にんじんしりしり", ["にんじん", "卵", "ツナ"]], ["お好み焼き", ["キャベツ", "卵", "小麦粉", "豚肉"]], ["豆腐ステーキ", ["豆腐", "ネギ"]], ["回鍋肉", ["キャベツ", "豚肉", "ピーマン"]], ["鶏の照り焼き", ["鶏肉"]], ["肉豆腐", ["牛肉", "豆腐", "ネギ"]], ["スクランブルエッグ", ["卵", "牛乳", "バター"]], ["冷ややっこ", ["豆腐", "ネギ"]], ["焼きうどん", ["うどん", "キャベツ", "豚肉"]], ["ほうれん草のおひたし", ["ほうれん草"]], ["きのこの味噌汁", ["きのこ", "味噌", "豆腐"]], ["ミートソースパスタ", ["パスタ", "ひき肉", "玉ねぎ", "トマト"]], ["クリームシチュー", ["じゃがいも", "にんじん", "玉ねぎ", "鶏肉", "牛乳"]], ["鮭のバター焼き", ["鮭", "バター"]], ["フレンチトースト", ["パン", "卵", "牛乳"]], ["サラダ", ["レタス", "トマト", "きゅうり"]], ["鶏のから揚げ", ["鶏肉"]], ["キャベツと卵の炒め物", ["キャベツ", "卵"]], ["チーズオムレツ", ["卵", "チーズ"]], ["ひき肉とキャベツの炒め物", ["ひき肉", "キャベツ"]], ["ハンバーグ", ["ひき肉", "玉ねぎ", "卵"]], ["鶏肉と大根の煮物", ["鶏肉", "大根", "にんじん"]], ["豚肉と大根の煮物", ["豚肉", "大根"]], ["小松菜と豚肉の炒め物", ["小松菜", "豚肉"]], ["ほうれん草の卵とじ", ["ほうれん草", "卵"]], ["白菜と豚肉の鍋", ["白菜", "豚肉", "豆腐"]], ["湯豆腐", ["豆腐", "ネギ"]], ["もやしと豚肉の炒め物", ["もやし", "豚肉"]], ["ツナパスタ", ["パスタ", "ツナ"]], ["カルボナーラ", ["パスタ", "卵", "ベーコン", "チーズ"]], ["ピザトースト", ["パン", "チーズ", "ケチャップ"]], ["トマトと卵の炒め物", ["トマト", "卵"]], ["なすの味噌炒め", ["なす", "豚肉", "味噌"]], ["牛丼", ["牛肉", "玉ねぎ", "ご飯"]], ["天津飯", ["卵", "ご飯", "ネギ"]], ["豚丼", ["豚肉", "玉ねぎ", "ご飯"]], ["きんぴらごぼう", ["ごぼう", "にんじん"]], ["鶏肉のトマト煮", ["鶏肉", "トマト", "玉ねぎ"]], ["ポテトサラダ", ["じゃがいも", "きゅうり", "ハム", "マヨネーズ"]], ["かけうどん", ["うどん", "ネギ"]], ["鮭ときのこのホイル焼き", ["鮭", "きのこ", "玉ねぎ"]], ["きのこのバター炒め", ["きのこ", "バター"]], ["厚揚げとキャベツの炒め物", ["厚揚げ", "キャベツ", "豚肉"]]];
   var SYN = [[/たまご|タマゴ|玉子/g, "卵"], [/ごはん|ゴハン|白米|白飯/g, "ご飯"], [/たまねぎ|タマネギ|玉葱/g, "玉ねぎ"], [/長ねぎ|青ねぎ|小ねぎ|万能ねぎ|ねぎ/g, "ネギ"], [/人参|ニンジン/g, "にんじん"], [/ジャガイモ|馬鈴薯/g, "じゃがいも"], [/とうふ|トウフ/g, "豆腐"], [/みそ|ミソ/g, "味噌"], [/豚バラ|豚こま|豚コマ|ぶた肉/g, "豚肉"], [/鶏もも|鶏むね|とり肉|鳥肉|チキン/g, "鶏肉"], [/合いびき|合挽き|豚ひき|牛ひき|挽き肉|ミンチ/g, "ひき肉"], [/きゃべつ/g, "キャベツ"], [/なっとう|ナットウ/g, "納豆"]];
   var norm = function (s) { SYN.forEach(function (p) { s = s.replace(p[0], p[1]) }); return s };
 
@@ -403,6 +403,62 @@
     }).join("") : '<li>' + (only ? "冷蔵庫の食材だけで作れる料理はありません。食材を追加してみてください" : "合う料理が見つかりませんでした") + '</li>';
   }
 
+  /* ---- 1週間の献立(冷蔵庫と期限から、数日分を、自動で考える) ---- */
+  var planDraft = null, planN = 5;
+  var STAPLE = ["ご飯", "味噌", "麺", "パスタ", "うどん", "ケチャップ", "カレールー", "小麦粉", "マヨネーズ", "バター", "生姜", "チーズ"];
+  function dAdd(i) { var d = new Date(); d.setDate(d.getDate() + i); return ds(d) }
+  function dLabel(date) { var d = new Date(date + "T00:00:00"); return (d.getMonth() + 1) + "/" + d.getDate() + "(" + "日月火水木金土".charAt(d.getDay()) + ")" }
+  function planGen(n) {
+    var f = S.fridge.map(function (x) { return { n: norm(x.name), name: x.name, d: x.exp ? diff(x.exp) : 99, left: x.qty !== undefined ? Math.max(1, x.qty) : 2 } });
+    var used = {}, out = [];
+    for (var i = 0; i < n; i++) {
+      var date = dAdd(i);
+      if (S.meals[date]) { out.push({ date: date, fixed: S.meals[date] }); continue }
+      var cands = RECIPES.filter(function (r) { return !used[r[0]] }).map(function (r) {
+        var sc = Math.random() * 1.5, use = [], miss = [], urg = [], hit = [];
+        r[1].forEach(function (ing) {
+          var m = f.find(function (x) { return (x.n.indexOf(ing) >= 0 || ing.indexOf(x.n) >= 0) && x.d >= i && (x.left > 0 || STAPLE.indexOf(ing) >= 0) });
+          if (!m) { miss.push(ing); return }
+          hit.push(m); sc += 2;
+          if (m.d <= i + 2) { sc += 3; if (!urg.some(function (u) { return u.name === m.name })) urg.push({ name: m.name, d: m.d }) } else { use.push(ing); if (m.d <= 7) sc += 1 }
+        });
+        return { name: r[0], use: use, miss: miss, urg: urg, hit: hit, sc: sc - miss.length * 2.5 - (miss.length > 2 ? 4 : 0), ok: hit.length > 0 };
+      }).filter(function (r) { return r.ok }).sort(function (a, b) { return b.sc - a.sc });
+      var best = cands[0];
+      if (!best) { out.push({ date: date, none: true }); continue }
+      used[best.name] = 1; best.hit.forEach(function (m) { if (STAPLE.indexOf(m.n) < 0) m.left -= 1 });
+      out.push({ date: date, pick: 0, alts: cands.slice(0, 5).map(function (r) { return { name: r.name, use: r.use, miss: r.miss, urg: r.urg } }) });
+    }
+    return out;
+  }
+  function planLabelUrg(u) { return u.name + "(" + (u.d <= 0 ? "今日まで" : "あと" + u.d + "日") + ")" }
+  function renderPlan() {
+    var ul = $("planList"), foot = $("planFoot"), saved = [], i;
+    for (i = 0; i < 14; i++) { var dt = dAdd(i); if (S.meals[dt]) saved.push(dt) }
+    var html = "";
+    if (planDraft) {
+      var miss = 0;
+      html = planDraft.map(function (p, k) {
+        if (p.fixed) return '<li><div><b>' + dLabel(p.date) + ' ' + esc(p.fixed) + '</b><small>決めてある献立です(そのまま残します)</small></div></li>';
+        if (p.none) return '<li><div><b>' + dLabel(p.date) + '</b><small>合う料理が見つかりませんでした。食材を追加してみてください</small></div></li>';
+        var a = p.alts[p.pick]; miss += a.miss.length;
+        return '<li><div><b>' + dLabel(p.date) + ' ' + esc(a.name) + '</b><small>' + (a.urg.length ? '先に使う: ' + esc(a.urg.map(planLabelUrg).join("・")) : '') + (a.use.length ? (a.urg.length ? ' ／ ' : '') + '使う: ' + esc(a.use.join("・")) : '') + (a.miss.length ? ' ／ 足りない: ' + esc(a.miss.join("・")) : '') + '</small></div><span class="bt"><button class="btn b-gh" type="button" data-a="plannext" data-id="' + k + '">変える</button></span></li>';
+      }).join("");
+      $("planApply").classList.remove("hidden"); $("planMiss").classList.toggle("hidden", !miss); $("planCancel").classList.remove("hidden");
+    } else {
+      html = saved.length ? saved.map(function (dt) { return '<li><div><b>' + dLabel(dt) + ' ' + esc(S.meals[dt]) + '</b></div><span class="bt"><button class="x" type="button" data-a="planclr" data-id="' + dt + '" aria-label="消す">×</button></span></li>' }).join("") : '<li><p class="empty">決めた献立は、まだありません。「献立を作る」を押すと、冷蔵庫の中身から考えます</p></li>';
+      $("planApply").classList.add("hidden"); $("planMiss").classList.add("hidden"); $("planCancel").classList.add("hidden");
+    }
+    ul.innerHTML = html;
+  }
+  function planAddMiss() {
+    var add = 0; (planDraft || []).forEach(function (p) {
+      if (p.fixed || p.none) return;
+      p.alts[p.pick].miss.forEach(function (n) { if (!S.shop.some(function (x) { return x.name === n && !x.bought }) && !S.fridge.some(function (x) { return norm(x.name) === n })) { S.shop.push({ id: uid(), name: n, bought: false }); add++ } });
+    });
+    return add;
+  }
+
   /* ---- 予定 ---- */
   function renderSched() {
     var l = $("tl");
@@ -468,11 +524,36 @@
     if (tm) tm.classList.toggle("alert", soon.length > 0); if (tb) tb.classList.toggle("alert", due.length > 0);
     renderAssist();
   }
+
+  /* ---- はじめの一歩(使い始めの人に、最初にやることを3つだけ見せる) ---- */
+  function renderFirst() {
+    var el = $("firstCard"); if (!el) return;
+    var off = false; try { off = localStorage.getItem("ls_first_off") === "1" } catch (e) { }
+    var steps = [
+      [S.budget > 0, "今月の予算を決める", "firstBudget", "予算を設定"],
+      [S.fridge.length > 0 || S.exp.length > 0, "レシートを撮る(または食材・支出を入れる)", "firstRc", "レシートを撮る"],
+      [S.todos.length > 0, "今日やることを1つ入れる", "firstTodo", "入れる"]
+    ], done = steps.filter(function (x) { return x[0] }).length;
+    if (off || done === steps.length) { el.classList.add("hidden"); return }
+    el.classList.remove("hidden");
+    $("firstProg").textContent = done + " / " + steps.length;
+    $("firstList").innerHTML = steps.map(function (x) {
+      return '<li class="' + (x[0] ? "done" : "") + '"><span class="ck" aria-hidden="true">' + (x[0] ? "✓" : "○") + '</span><span class="tx">' + esc(x[1]) + '</span>' + (x[0] ? '' : '<button class="btn b-gh sm" type="button" data-fs="' + x[2] + '">' + esc(x[3]) + '</button>') + '</li>';
+    }).join("");
+  }
+  $("firstList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-fs]"); if (!b) return; var k = b.dataset.fs;
+    if (k === "firstBudget") $("budgetBtn").click();
+    else if (k === "firstRc") $("homeRc").click();
+    else if (k === "firstTodo") { $("todoIn").focus(); $("todoIn").scrollIntoView({ block: "center" }) }
+  });
+  $("firstOff").addEventListener("click", function () { try { localStorage.setItem("ls_first_off", "1") } catch (e) { } renderFirst() });
+
   function renderAll() {
     var w = ["日", "月", "火", "水", "木", "金", "土"], n = new Date();
     $("today").textContent = n.getFullYear() + "年" + (n.getMonth() + 1) + "月" + n.getDate() + "日(" + w[n.getDay()] + ")";
     $("schDate").value = $("schDate").value || today; $("schDate").min = today;
-    renderMoney(); renderTodos(); renderMeal(); renderSched(); renderFridge(); renderShop(); renderTrash(); renderFixed(); renderStock(); renderMonth(); renderSummary();
+    renderMoney(); renderTodos(); renderMeal(); renderPlan(); renderFirst(); renderSched(); renderFridge(); renderShop(); renderTrash(); renderFixed(); renderStock(); renderMonth(); renderSummary();
   }
 
   /* ---- 月ごとの家計(一覧・グラフ・編集・CSV) ---- */
@@ -659,102 +740,6 @@
     sync();
   })();
 
-  /* ---- 期限・買い時を、スマホのカレンダーに、通知つきで追加する(.ics ファイル) ----
-     アプリを閉じていても、カレンダーが、決めた時刻に通知してくれる。サーバーは、使わない。
-     前に書き出した内容を、この端末に覚えておき、食材や日用品が変わったら、「更新してください」と知らせる。 */
-  function icsEsc(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n") }
-  function icsFold(line) {   /* 1行は75バイトまで。超えたら折り返す(日本語の文字の途中では、切らない) */
-    var enc = new TextEncoder(), out = [], cur = "", bytes = 0;
-    Array.from(line).forEach(function (ch) {
-      var b = enc.encode(ch).length, lim = out.length ? 74 : 75;
-      if (bytes + b > lim) { out.push(cur); cur = ch; bytes = b } else { cur += ch; bytes += b }
-    });
-    out.push(cur); return out.join("\r\n ");
-  }
-  function pad2(n) { return ("0" + n).slice(-2) }
-  function icsDT(dateStr, hour, min) { return dateStr.replace(/-/g, "") + "T" + pad2(hour) + pad2(min || 0) + "00" }
-  function mdOf(dateStr) { return (+dateStr.slice(5, 7)) + "/" + (+dateStr.slice(8)) }
-  function buildReminders(opt) {   /* opt: { lead(何日前), hour(何時), fridge, stock } */
-    var ev = [], skipped = 0, now = new Date();
-    function add(uid, name, kind, due, title, desc) {
-      var date = addDays(due, -opt.lead);
-      if (new Date(date + "T" + pad2(opt.hour) + ":00:00") <= now) { skipped++; return }   /* 通知の時刻が、もう過ぎている */
-      ev.push({ uid: uid, name: name, kind: kind, due: due, date: date, start: icsDT(date, opt.hour, 0), end: icsDT(date, opt.hour, 30), title: title, desc: desc });
-    }
-    if (opt.fridge) S.fridge.forEach(function (x) {
-      if (!x.exp) return;
-      add("ls-fr-" + x.id + "@life-support", x.name, "fr", x.exp, "【冷蔵庫】" + x.name + "の賞味期限" + (x.est ? "(目安)" : "") + "は " + mdOf(x.exp) + " です",
-        "冷蔵庫の「" + x.name + "」の賞味期限" + (x.est ? "(目安)" : "") + "は " + x.exp + " です。実際の期限は、パッケージで確認してください。(Life Support)");
-    });
-    if (opt.stock) S.stock.forEach(function (k) {
-      var due = addDays(k.bought, stockState(k).c);
-      add("ls-st-" + k.id + "@life-support", k.name, "st", due, "【日用品】" + k.name + "の買い時(目安)は " + mdOf(due) + " ごろです",
-        "日用品の「" + k.name + "」は、" + due + " ごろに、買い直す目安です(推定です。実際の残りとは、ちがうことがあります)。(Life Support)");
-    });
-    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z"), seq = Math.floor(Date.now() / 60000);   /* SEQUENCE: 書き出すたびに、大きくなる番号(更新だと、カレンダーに伝える) */
-    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Life Support//JP", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Life Support"];
-    ev.forEach(function (e) {
-      L.push("BEGIN:VEVENT", "UID:" + e.uid, "DTSTAMP:" + stamp, "LAST-MODIFIED:" + stamp, "SEQUENCE:" + seq, "DTSTART:" + e.start, "DTEND:" + e.end, "SUMMARY:" + icsEsc(e.title), "DESCRIPTION:" + icsEsc(e.desc),
-        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(e.title), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
-    });
-    L.push("END:VCALENDAR");
-    return { text: L.map(icsFold).join("\r\n") + "\r\n", count: ev.length, skipped: skipped, events: ev };
-  }
-  function downloadICS(text) {
-    var blob = new Blob([text], { type: "text/calendar;charset=utf-8" }), url = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = url; a.download = "life-support-reminders.ics"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url) }, 4000);
-  }
-  /* 前回、カレンダー用に書き出した内容(この端末にだけ覚えておく) */
-  function calRead() { try { return JSON.parse(localStorage.getItem("ls_cal_export") || "null") } catch (e) { return null } }
-  function calWrite(opt, events) {
-    var items = {}; events.forEach(function (e) { items[e.uid] = { n: e.name, d: e.date } });
-    try { localStorage.setItem("ls_cal_export", JSON.stringify({ opt: opt, at: today, items: items })) } catch (e) { }
-  }
-  function exportReminders(o) {
-    var r = buildReminders(o); if (!r.count) return r;
-    try { localStorage.setItem("ls_cal_pref", JSON.stringify({ lead: o.lead, hour: o.hour })) } catch (e) { }
-    downloadICS(r.text); calWrite(o, r.events); return r;
-  }
-  /* 前回の書き出しと、いまの冷蔵庫・日用品を比べて、カレンダーの予定が古くなっていないか調べる */
-  function calStatus() {
-    var ex = calRead(); if (!ex || !ex.opt || !ex.items) return null;
-    var cur = buildReminders(ex.opt), map = {}, now = new Date(), changed = [], added = [], removed = [];
-    cur.events.forEach(function (e) { map[e.uid] = e });
-    Object.keys(ex.items).forEach(function (uid) {
-      var it = ex.items[uid]; if (new Date(it.d + "T" + pad2(ex.opt.hour) + ":00:00") <= now) return;   /* もう通知された予定は、気にしない */
-      if (!map[uid]) removed.push(it.n); else if (map[uid].date !== it.d) changed.push(it.n);
-    });
-    cur.events.forEach(function (e) { if (!ex.items[e.uid]) added.push(e.name) });
-    return { ex: ex, changed: changed, added: added, removed: removed, n: changed.length + added.length + removed.length };
-  }
-  function calStaleText(cs) {
-    var t = [];
-    if (cs.removed.length) t.push("【なくなった・通知の対象から外れたもの】\n・" + cs.removed.join("\n・"));
-    if (cs.changed.length) t.push("【日付が変わったもの】\n・" + cs.changed.join("\n・"));
-    return t.join("\n\n");
-  }
-  function openReminderDialog(which) {
-    var pref = {}, ex = calRead(); try { pref = JSON.parse(localStorage.getItem("ls_cal_pref") || "{}") } catch (e) { }
-    openDialog({ title: "期限・買い時を、カレンダーで通知する",
-      msg: "いまの冷蔵庫と日用品から、カレンダー用のファイルを作ります。スマホで開いて、カレンダーに追加すると、アプリを開いていなくても、決めた時刻に、通知が来ます。\n" +
-        "おすすめ: カレンダーアプリで、「Life Support」という専用のカレンダーを作り、追加するときに、それを選びます。更新するときは、専用カレンダーの予定を消してから、新しいファイルを追加すると、古い予定が残りません。\n" +
-        "食材や日用品が変わると、アプリのホームで、「カレンダーの更新」をお知らせします。" + (ex && ex.items ? "\n前回は " + mdOf(ex.at) + " に、" + Object.keys(ex.items).length + "件を書き出しました。" : ""),
-      fields: [
-        { id: "lead", type: "select", label: "いつ通知しますか", value: String(pref.lead != null ? pref.lead : 1), options: [{ value: "0", label: "期限・買い時の当日" }, { value: "1", label: "1日前" }, { value: "2", label: "2日前" }, { value: "3", label: "3日前" }] },
-        { id: "hour", type: "select", label: "何時に通知しますか", value: String(pref.hour != null ? pref.hour : 8), options: [7, 8, 9, 12, 18].map(function (h) { return { value: String(h), label: h + ":00" } }) },
-        { id: "what", type: "checks", label: "通知するもの", options: [{ value: "fridge", label: "冷蔵庫の食材(賞味期限)", checked: which !== "stock" }, { value: "stock", label: "日用品の買い時", checked: which !== "fridge" }] }],
-      buttons: [{ label: "やめる" }, { label: "ファイルを作る", primary: true, fn: function (v) {
-        if (!v.what.length) return "通知するものを、選んでください";
-        var o = { lead: +v.lead, hour: +v.hour, fridge: v.what.indexOf("fridge") >= 0, stock: v.what.indexOf("stock") >= 0 }, r = exportReminders(o);
-        if (!r.count) return "通知できるものが、ありません(期限や買い時が、まだ先の食材・日用品を、登録してください)";
-        showToast(r.count + "件の通知用ファイルを作りました。開いて、カレンダーに追加してください" + (r.skipped ? "(時刻が過ぎたもの " + r.skipped + "件は、除きました)" : ""), null);
-        renderAssist();
-      } }] });
-  }
-  $("remFr").addEventListener("click", function () { openReminderDialog("fridge") });
-  $("remSt").addEventListener("click", function () { openReminderDialog("stock") });
-
   /* ---- 今日の生活アシスト(保存されているデータだけを使った、ルールベースの提案) ---- */
   var QUICK = ["スクランブルエッグ", "冷ややっこ", "チーズオムレツ", "キャベツと卵の炒め物", "ひき肉とキャベツの炒め物", "野菜炒め"];   /* 作る時間が短い料理(目安。筆者の判断) */
   var RESUME_DAYS = 0;
@@ -800,11 +785,6 @@
       var pend = due.filter(function (k) { return !S.shop.some(function (x) { return x.name === k.name && !x.bought }) });
       out.push({ kind: "stock", pr: 3, icon: "🧻", title: nameList(due, 3) + " が、買い時です", why: "買ってから目安の日数がたった、または、残りの数が「少ない」日用品です(日数は推定です。実際の残りとは、ちがうことがあります)", acts: [pend.length ? { label: "買い物リストに入れる", run: "stock" } : { label: "買い物リストを見る", run: "shopgo" }] });
     }
-    var cs = calStatus();
-    if (cs && cs.n && !hid("calendar")) {
-      var parts = []; if (cs.changed.length) parts.push("日付が変わったもの " + cs.changed.length + "件"); if (cs.removed.length) parts.push("なくなったもの " + cs.removed.length + "件"); if (cs.added.length) parts.push("新しく増えたもの " + cs.added.length + "件");
-      out.push({ kind: "calendar", pr: 3.5, icon: "🔔", title: "カレンダーの通知を、更新したほうがよさそうです", why: "前に書き出したあとで、" + parts.join("・") + "があります。更新ファイルを作って、カレンダーに追加してください", acts: [{ label: "更新ファイルを作る", run: "calupdate" }].concat(cs.changed.length || cs.removed.length ? [{ label: "消す予定を見る", run: "calstale" }] : []) });
-    }
     var ts = S.sched.filter(function (s) { return s.date === today });
     if (ts.length >= 3 && !S.meals[today] && !hid("busy")) {
       var q = RECIPES.filter(function (r) { return QUICK.indexOf(r[0]) >= 0 && fridgeHas(r) });
@@ -844,14 +824,6 @@
     if (k === "setup") { $("budgetBtn").click(); return }
     if (k === "todo") { tidyTodos(); return }
     if (k === "expired") { tidyExpired(); return }
-    if (k === "calstale") { var c1 = calStatus(); if (c1) info(calStaleText(c1) || "カレンダーから消す予定は、ありません。", "カレンダーで消す予定"); return }
-    if (k === "calupdate") {
-      var c2 = calStatus(); if (!c2) return; var r = exportReminders(c2.ex.opt), stale = calStaleText(c2);
-      if (!r.count) { info("いま通知できるものが、ありません。" + (stale ? "\nカレンダーの、次の古い予定は、消してください。\n\n" + stale : ""), "更新するものがありません"); renderAssist(); return }
-      showToast(r.count + "件の更新用ファイルを作りました。開いて、カレンダーに追加してください", null);
-      if (stale) info("カレンダーの、次の古い予定は、消してください(専用カレンダーを、作り直す方法が、確実です)。\n\n" + stale, "カレンダーで消す予定");
-      renderAssist(); return;
-    }
     if (k === "stock") {
       undoable("買い物リストに入れました", function () { S.stock.filter(function (x) { return stockState(x).due }).forEach(function (x) { if (!S.shop.some(function (y) { return y.name === x.name && !y.bought })) S.shop.push({ id: uid(), name: x.name, bought: false }) }) });
       return;
@@ -907,6 +879,8 @@
     fpick: function (id) { if (!frSel) return; if (frSel[id]) delete frSel[id]; else frSel[id] = true },
     fdel: function (id) { logOut(S.fridge.filter(function (x) { return x.id === id })); S.fridge = by(S.fridge, id); $("sug").innerHTML = "" },
     pick: function (id, b) { S.meals[today] = b.dataset.name; $("sug").innerHTML = "" },
+    plannext: function (id) { var p = planDraft && planDraft[+id]; if (p && p.alts) p.pick = (p.pick + 1) % p.alts.length },
+    planclr: function (id) { delete S.meals[id] },
     shsug: function (id, b) { var n = b.dataset.name; if (n && !S.shop.some(function (x) { return x.name === n && !x.bought })) S.shop.push({ id: uid(), name: n, bought: false }) },
     shsugall: function () { dueNotInShop().forEach(function (k) { S.shop.push({ id: uid(), name: k.name, bought: false }) }) },
     shdone: function (id) { S.shop.forEach(function (x) { if (x.id === id) x.bought = !x.bought }) },
@@ -1050,6 +1024,21 @@
   $("mealClear").addEventListener("click", function () { delete S.meals[today]; $("mealEdit").classList.add("hidden"); save(); renderMeal() });
   $("mealSoon").addEventListener("click", function () { suggest("soon") });
   $("mealSug").addEventListener("click", function () { suggest() });
+  $("planDays").addEventListener("change", function () { planN = parseInt($("planDays").value, 10) || 5; planDraft = null; renderPlan() });
+  $("planMake").addEventListener("click", function () {
+    if (!S.fridge.length) { showToast("先に、冷蔵庫に食材を登録してください", null); return }
+    planDraft = planGen(planN); renderPlan();
+  });
+  $("planCancel").addEventListener("click", function () { planDraft = null; renderPlan() });
+  $("planApply").addEventListener("click", function () {
+    if (!planDraft) return; var n = 0;
+    planDraft.forEach(function (p) { if (p.alts && !S.meals[p.date]) { S.meals[p.date] = p.alts[p.pick].name; n++ } });
+    var add = $("planApply").dataset.shop === "1" ? planAddMiss() : 0;
+    planDraft = null; save(); renderAll(); showToast(n + "日分の献立を、決めました" + (add ? "(足りない食材 " + add + "品を、買い物リストに入れました)" : ""), null);
+  });
+  $("planMiss").addEventListener("click", function () {
+    var add = planAddMiss(); save(); renderAll(); showToast(add ? "足りない食材 " + add + "品を、買い物リストに入れました" : "買い物リストに入れるものは、ありません", null);
+  });
   $("mealOnly").addEventListener("click", function () { suggest(true) });
   $("schForm").addEventListener("submit", function (e) {
     e.preventDefault(); var t = $("schText").value.trim(); if (!t || !$("schTime").value || !$("schDate").value) return;
@@ -1598,7 +1587,7 @@
   /* ---- 診断情報(うまく動かないとき、作った人に送る。名前や品物など、個人の内容は、入れない) ---- */
   function buildDiag() {
     var L = function (k, f) { try { return JSON.parse(localStorage.getItem(k) || "null") || f } catch (e) { return f } }, now = new Date(), st = S, out = [];
-    var bytes = new Blob([JSON.stringify(S)]).size, errs = L("ls_errors", []), ai = L("ls_ai_last", null), log = L("ls_rc_log", []), cal = calRead(), blk = aiBlockUntil(), okAi = false;
+    var bytes = new Blob([JSON.stringify(S)]).size, errs = L("ls_errors", []), ai = L("ls_ai_last", null), log = L("ls_rc_log", []), blk = aiBlockUntil(), okAi = false;
     try { okAi = localStorage.getItem("ls_ai_ok") === "1" } catch (e) { }
     out.push("Life Support 診断情報", "作成: " + now.toISOString() + "(端末の時刻 " + now.toLocaleString("ja-JP") + ")");
     out.push("アプリの版: v" + APP_VER + " / データの版: " + SCHEMA + (NEWER ? "(新しい版のデータ・保存を停止中)" : ""));
@@ -1609,7 +1598,6 @@
     out.push("件数: 支出 " + st.exp.length + " / ToDo " + st.todos.length + " / 予定 " + st.sched.length + " / 冷蔵庫 " + st.fridge.length + " / 日用品 " + st.stock.length + " / 買い物 " + st.shop.length + " / 固定費 " + st.fixed.length + " / 食品ロス記録 " + (st.fl || []).length);
     out.push("AI: " + (okAi ? "送信に同意ずみ" : "未同意") + " / " + (blk ? "利用上限のため休止中(約" + Math.max(1, Math.ceil((blk - Date.now()) / 60000)) + "分後まで)" : "休止なし") + (ai ? " / 最後のエラー: " + ai.c + (ai.s ? " HTTP " + ai.s : "") + " " + ai.m + "(" + ai.t + ")" : " / 最後のエラー: なし"));
     out.push("AIの成績(直近" + log.length + "回): 直さずに登録できた " + log.filter(function (x) { return !x.c && !x.t }).length + "回");
-    out.push("カレンダー通知: " + (cal && cal.items ? "前回 " + mdOf(cal.at) + " に、" + Object.keys(cal.items).length + "件を書き出し" : "書き出しなし"));
     out.push("エラーの記録(新しい順、最大10件): " + (errs.length ? "" : "なし"));
     errs.slice(-10).reverse().forEach(function (e) { out.push("- " + e.t + " " + e.m + (e.s ? " (" + e.s + ")" : "")) });
     return out.join("\n");

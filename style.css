@@ -1653,3 +1653,13 @@ form.row input[type=text] {
 .hfs .hf{flex:1 1 150px;margin:0}
 details.hp .hf img{max-height:560px;width:auto;max-width:100%;object-fit:contain}
 input[data-q]{width:3.4em;text-align:center}
+
+/* はじめの3ステップ */
+.first-list{list-style:none;margin:0;padding:0}
+.first-list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e3e9e5)}
+.first-list li:last-child{border-bottom:0}
+.first-list .ck{width:1.6em;text-align:center;font-weight:700;color:var(--muted,#5b6b66)}
+.first-list li.done .ck{color:#1a6b5c}
+.first-list li.done .tx{color:var(--muted,#5b6b66);text-decoration:line-through}
+.first-list .tx{flex:1}
+#planDays{max-width:8em}
