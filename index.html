@@ -18,7 +18,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
+  <script>try{var p=JSON.parse(localStorage.getItem("ls_prefs")||"{}"),r=document.documentElement;if(p.theme==="light"||p.theme==="dark")r.dataset.theme=p.theme;if(p.accent&&p.accent!=="green")r.dataset.accent=p.accent;if(p.size==="l"||p.size==="xl")r.dataset.fs=p.size;if(p.dens==="compact")r.dataset.dens="compact"}catch(e){}</script>
 </head>
 
 <body>
@@ -73,7 +74,7 @@
           <p class="tagline">一人暮らしの毎日をラクにするダッシュボード</p>
         </div>
       </div>
-      <p class="today" id="today"></p>
+      <div class="hero-bot"><p class="today" id="today"></p><button class="btn b-gh sm" id="myBtn" type="button">👤 マイページ</button></div>
     </header>
 
     <nav class="tabs" aria-label="メニュー">
@@ -93,7 +94,7 @@
         <div class="row"><button class="linkbtn" id="firstOff" type="button">もう表示しない</button></div>
       </section>
 
-      <section class="card full" data-tab="home" aria-labelledby="h-money">
+      <section class="card full" data-tab="home" aria-labelledby="h-money" data-key="money">
         <div class="card-head"><span class="icon i-t" aria-hidden="true">💴</span>
           <h2 id="h-money">今日使えるお金</h2>
           <button class="btn b-gh" id="budgetBtn" type="button">予算を設定</button>
@@ -119,12 +120,12 @@
         <ul class="rows" id="expList" style="margin-top:8px"></ul>
       </section>
 
-      <section class="card full sumcard" data-tab="home" aria-label="今日のまとめ">
+      <section class="card full sumcard" data-tab="home" aria-label="今日のまとめ" data-key="sum">
         <div class="sumhead">今日のまとめ</div>
         <div class="sum" id="sum"></div>
       </section>
 
-      <section class="card full hidden" id="assistCard" data-tab="home" aria-labelledby="h-assist">
+      <section class="card full hidden" id="assistCard" data-tab="home" data-key="assist" aria-labelledby="h-assist">
         <div class="card-head"><span class="icon i-t" aria-hidden="true">🧭</span>
           <h2 id="h-assist">今日の生活アシスト</h2>
         </div>
@@ -132,12 +133,12 @@
         <div id="assistFoot"></div>
       </section>
 
-      <section class="card full homeact" data-tab="home" aria-label="レシート">
+      <section class="card full homeact" data-tab="home" data-key="rc" aria-label="レシート">
         <button class="btn b-pri bigbtn" id="homeRc" type="button">📷 レシートを撮る</button>
         <p class="label" style="margin:6px 0 0;text-align:center">撮ると、支出・冷蔵庫・日用品に自動で入ります</p>
       </section>
 
-      <section class="card" data-tab="home" aria-labelledby="h-todo">
+      <section class="card" data-tab="home" aria-labelledby="h-todo" data-key="todo">
         <div class="card-head"><span class="icon i-r" aria-hidden="true">✅</span>
           <h2 id="h-todo">今日やること</h2><span class="label" id="todoProg"></span>
         </div>
@@ -171,7 +172,7 @@
         <ul class="sug" id="sug"></ul>
       </section>
 
-      <section class="card" data-tab="home" aria-labelledby="h-sch">
+      <section class="card" data-tab="home" aria-labelledby="h-sch" data-key="sch">
         <div class="card-head"><span class="icon i-t" aria-hidden="true">🕒</span>
           <h2 id="h-sch">予定</h2>
         </div>
@@ -264,7 +265,7 @@
         <p class="label" style="margin:8px 0 0">「いつ買ったか」を記録して、買い時をお知らせします。レシートを登録すると、自動で入ります。くわしくは「使い方」タブへ</p>
       </section>
 
-      <section class="card fold" data-tab="home" aria-labelledby="h-trash">
+      <section class="card fold" data-tab="home" aria-labelledby="h-trash" data-key="trash">
         <div class="card-head"><span class="icon i-g" aria-hidden="true">🗑️</span>
           <h2 id="h-trash">ゴミ出し</h2><button class="btn b-gh" id="trashBtn" type="button">曜日を設定</button>
         </div>
@@ -342,6 +343,48 @@
         <p class="label" style="margin:8px 0 0">✎で、金額・メモ・カテゴリを直せます。×で消しても、すぐに「元に戻す」を押せば戻せます</p>
       </section>
 
+      <section class="card full" data-tab="my" aria-labelledby="h-my1">
+        <div class="card-head"><span class="icon i-t" aria-hidden="true">🎨</span>
+          <h2 id="h-my1">見た目</h2>
+        </div>
+        <span class="my-label">画面の明るさ</span>
+        <div class="seg" role="group" aria-label="画面の明るさ">
+          <button type="button" data-p="theme" data-v="auto">端末に合わせる</button>
+          <button type="button" data-p="theme" data-v="light">ライト</button>
+          <button type="button" data-p="theme" data-v="dark">ダーク</button>
+        </div>
+        <span class="my-label">テーマカラー</span>
+        <div class="swatches" role="group" aria-label="テーマカラー">
+          <button type="button" data-p="accent" data-v="green" aria-label="グリーン(標準)" style="background:#17695F"></button>
+          <button type="button" data-p="accent" data-v="blue" aria-label="ブルー" style="background:#1F5FA8"></button>
+          <button type="button" data-p="accent" data-v="purple" aria-label="パープル" style="background:#6A4BA8"></button>
+          <button type="button" data-p="accent" data-v="pink" aria-label="ピンク" style="background:#B83A6B"></button>
+          <button type="button" data-p="accent" data-v="orange" aria-label="オレンジ" style="background:#B4551A"></button>
+          <button type="button" data-p="accent" data-v="mono" aria-label="モノクロ" style="background:linear-gradient(135deg,#F1F4F2 50%,#2B3A40 50%)"></button>
+        </div>
+        <span class="my-label">文字の大きさ</span>
+        <div class="seg" role="group" aria-label="文字の大きさ">
+          <button type="button" data-p="size" data-v="m">標準</button>
+          <button type="button" data-p="size" data-v="l">大きめ</button>
+          <button type="button" data-p="size" data-v="xl">特大</button>
+        </div>
+        <span class="my-label">表示の間隔</span>
+        <div class="seg" role="group" aria-label="表示の間隔">
+          <button type="button" data-p="dens" data-v="normal">ふつう</button>
+          <button type="button" data-p="dens" data-v="compact">コンパクト</button>
+        </div>
+      </section>
+
+      <section class="card full" data-tab="my" aria-labelledby="h-my2">
+        <div class="card-head"><span class="icon i-g" aria-hidden="true">🧩</span>
+          <h2 id="h-my2">ホームのレイアウト</h2>
+        </div>
+        <p class="label" style="margin:0">チェックを外すと、ホームに出さなくなります。「↑」「↓」で、並びを変えられます</p>
+        <ul class="order-list" id="orderList"></ul>
+        <div class="row"><button class="btn b-out" id="myReset" type="button">設定をもとに戻す</button></div>
+        <p class="label" style="margin:10px 0 0">この設定は、いま使っている端末(ブラウザ)に保存されます。スマホとパソコンで、別々に決められます</p>
+      </section>
+
       <section class="card full" data-tab="help" aria-labelledby="h-help">
         <div class="card-head"><span class="icon i-t" aria-hidden="true">📖</span>
           <h2 id="h-help">はじめに</h2>
@@ -350,6 +393,7 @@
 <figure class="hf"><img src="help-02_welcome.jpg" alt="最初の案内ダイアログ" loading="lazy" width="320"><figcaption>② 最初の案内。使い方をここで確認できます</figcaption></figure>
 </div>
         <ul class="hp">
+          <li><b>マイページ</b>: 右上の「👤 マイページ」から、ダークモード・テーマカラー・文字の大きさ・表示の間隔・ホームの並びを、好みに変えられます。</li>
           <li>Life Support は、お金・やること・予定・ごはん・買い物を、ひとつにまとめるアプリです。</li>
           <li>ホームの一番上に、今日のやること・次の予定・ゴミ出し・今夜のご飯のまとめが出ます。</li>
           <li>画面の下(パソコンでは上)のタブで、「ホーム」「ごはん」「買い物」「家計」「使い方」を切り替えます。</li>
@@ -507,7 +551,7 @@
         <p class="label" style="margin:8px 0 0">登録した固定費は今月の予算から引いて、「今日使えるお金」を計算します</p>
       </section>
 
-      <section class="card full fold" data-tab="home" aria-labelledby="h-memo">
+      <section class="card full fold" data-tab="home" aria-labelledby="h-memo" data-key="memo">
         <div class="card-head"><span class="icon i-r" aria-hidden="true">📝</span>
           <h2 id="h-memo">メモ</h2>
         </div>
@@ -528,7 +572,7 @@
     </footer>
   </div>
 
-  <script src="script.js?v=37"></script>
+  <script src="script.js?v=38"></script>
   <script src="push.js?v=2"></script>
 
 </body>

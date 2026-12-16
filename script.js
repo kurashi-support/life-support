@@ -1118,14 +1118,65 @@
   rollover(); renderAll();
 
   /* ---- タブ切り替え ---- */
-  var TABS = ["home", "meal", "shop", "money", "help"];
+  var TABS = ["home", "meal", "shop", "money", "help", "my"], lastTab = "home";
   function setTab(t) {
     if (TABS.indexOf(t) < 0) t = "home";
     document.querySelectorAll(".card[data-tab]").forEach(function (c) { c.classList.toggle("off", c.dataset.tab !== t) });
     document.querySelectorAll(".tab").forEach(function (b) { if (b.dataset.t === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current") });
-    try { localStorage.setItem("ls_tab", JSON.stringify(t)) } catch (e) { }
+    if (t !== "my") { lastTab = t; try { localStorage.setItem("ls_tab", JSON.stringify(t)) } catch (e) { } }
+    var mb = $("myBtn"); if (mb) mb.textContent = t === "my" ? "← もどる" : "👤 マイページ";
   }
   document.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest(".tab"); if (b) { setTab(b.dataset.t); window.scrollTo(0, 0) } });
+
+  /* ---- マイページ(見た目・並びの好み。この端末のブラウザに保存) ---- */
+  var HOME_KEYS = [["money", "今日使えるお金"], ["sum", "今日のまとめ"], ["assist", "今日の生活アシスト"], ["rc", "レシートを撮るボタン"], ["todo", "今日やること"], ["sch", "予定"], ["trash", "ゴミ出し"], ["memo", "メモ"]];
+  var PREF_OK = { theme: ["auto", "light", "dark"], accent: ["green", "blue", "purple", "pink", "orange", "mono"], size: ["m", "l", "xl"], dens: ["normal", "compact"] };
+  function prefClean(p) {
+    p = (p && typeof p === "object") ? p : {}; var o = { theme: "auto", accent: "green", size: "m", dens: "normal", order: [], hide: [] }, keys = HOME_KEYS.map(function (k) { return k[0] });
+    Object.keys(PREF_OK).forEach(function (k) { if (PREF_OK[k].indexOf(p[k]) >= 0) o[k] = p[k] });
+    (Array.isArray(p.order) ? p.order : []).forEach(function (k) { if (keys.indexOf(k) >= 0 && o.order.indexOf(k) < 0) o.order.push(k) });
+    keys.forEach(function (k) { if (o.order.indexOf(k) < 0) o.order.push(k) });
+    (Array.isArray(p.hide) ? p.hide : []).forEach(function (k) { if (keys.indexOf(k) >= 0 && o.hide.indexOf(k) < 0) o.hide.push(k) });
+    return o;
+  }
+  var P = prefClean(load("ls_prefs", {}));
+  function prefSave() { try { localStorage.setItem("ls_prefs", JSON.stringify(P)) } catch (e) { } }
+  function applyPrefs() {
+    var r = document.documentElement;
+    function set(a, v, def) { if (v === def) r.removeAttribute("data-" + a); else r.setAttribute("data-" + a, v) }
+    set("theme", P.theme, "auto"); set("accent", P.accent, "green"); set("fs", P.size, "m"); set("dens", P.dens, "normal");
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+      if (!m.dataset.orig) m.dataset.orig = m.getAttribute("media") || "-";
+      if (P.theme === "auto") { if (m.dataset.orig !== "-") m.setAttribute("media", m.dataset.orig) }
+      else { var dark = m.dataset.orig.indexOf("dark") >= 0; if (m.dataset.orig !== "-") m.setAttribute("media", (dark === (P.theme === "dark")) ? "all" : "not all") }
+    });
+    document.querySelectorAll(".card[data-key]").forEach(function (c) {
+      c.style.order = String(P.order.indexOf(c.dataset.key) + 1); c.classList.toggle("pref-hide", P.hide.indexOf(c.dataset.key) >= 0);
+    });
+  }
+  function renderMy() {
+    document.querySelectorAll("[data-p]").forEach(function (b) { b.setAttribute("aria-pressed", P[b.dataset.p] === b.dataset.v ? "true" : "false") });
+    var lab = {}; HOME_KEYS.forEach(function (k) { lab[k[0]] = k[1] });
+    $("orderList").innerHTML = P.order.map(function (k, i) {
+      return '<li><label><input type="checkbox" data-show="' + k + '"' + (P.hide.indexOf(k) < 0 ? " checked" : "") + '><span>' + esc(lab[k]) + '</span></label>'
+        + '<button class="btn b-gh sm mv" type="button" data-mv="up" data-k="' + k + '" aria-label="' + esc(lab[k]) + 'を上へ"' + (i === 0 ? " disabled" : "") + '>↑</button>'
+        + '<button class="btn b-gh sm mv" type="button" data-mv="down" data-k="' + k + '" aria-label="' + esc(lab[k]) + 'を下へ"' + (i === P.order.length - 1 ? " disabled" : "") + '>↓</button></li>';
+    }).join("");
+  }
+  function prefChanged() { prefSave(); applyPrefs(); renderMy() }
+  document.querySelectorAll('[data-tab="my"]').forEach(function (sec) {
+    sec.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-p]"); if (b) { P[b.dataset.p] = b.dataset.v; prefChanged(); return }
+      b = e.target.closest("[data-mv]"); if (b) { var i = P.order.indexOf(b.dataset.k), j = b.dataset.mv === "up" ? i - 1 : i + 1; if (i >= 0 && j >= 0 && j < P.order.length) { var t = P.order[i]; P.order[i] = P.order[j]; P.order[j] = t; prefChanged() } return }
+      if (e.target.id === "myReset") { P = prefClean({}); prefChanged(); showToast("設定をもとに戻しました", null) }
+    });
+    sec.addEventListener("change", function (e) {
+      var c = e.target.closest("[data-show]"); if (!c) return; var k = c.dataset.show, i = P.hide.indexOf(k);
+      if (c.checked && i >= 0) P.hide.splice(i, 1); else if (!c.checked && i < 0) P.hide.push(k); prefChanged();
+    });
+  });
+  $("myBtn").addEventListener("click", function () { var on = document.querySelector('.tab[aria-current="page"]'); if (!on) { setTab(lastTab); window.scrollTo(0, 0); return } setTab("my"); renderMy(); window.scrollTo(0, 0) });
+  applyPrefs(); renderMy();
   setTab(load("ls_tab", "home"));
 
   /* ---- レシート読み取り(端末内でOCR) ---- */
