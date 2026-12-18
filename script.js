@@ -1087,11 +1087,12 @@
   $("memo").addEventListener("input", function () { S.memo = $("memo").value; save() });
 
   /* ---- バックアップ ---- */
-  $("exportBtn").addEventListener("click", function () {
+  function exportBackup() {
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: "application/json" }));
     a.download = "life-support-backup-" + today + ".json"; a.click(); URL.revokeObjectURL(a.href);
-  });
+  }
+  $("exportBtn").addEventListener("click", exportBackup);
   $("importBtn").addEventListener("click", function () { $("importFile").click() });
   $("importFile").addEventListener("change", function (e) {
     var f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -1780,10 +1781,36 @@
     if (!$("loginForm").reportValidity()) return; $("authMsg").textContent = "";
     A.createUserWithEmailAndPassword(auth, $("authMail").value.trim(), $("authPass").value).catch(authErr);
   });
-  $("logoutBtn").addEventListener("click", function () {
+  /* ---- ログアウト: クラウドに保存できていないデータは、絶対に消さない ---- */
+  function doSignOut(keepLocal) {
+    A.signOut(auth).then(function () {
+      try { if (!keepLocal) { localStorage.removeItem(K); localStorage.removeItem("ls_sync_uid"); localStorage.removeItem("ls_dirty") } } catch (x) { }
+      location.reload();
+    }).catch(function () { info("ログアウトできませんでした。通信を確認して、もう一度お試しください。(データは、消していません)", "ログアウトできません") });
+  }
+  function pushWithTimeout(ms) {
+    if (navigator.onLine === false) { var e0 = new Error("offline"); e0.code = "offline"; return Promise.reject(e0) }   /* 通信できないときは、待たずに、すぐ知らせる */
+    return Promise.race([push(), new Promise(function (ok, ng) { setTimeout(function () { var e = new Error("timeout"); e.code = "timeout"; ng(e) }, ms) })]);
+  }
+  function logoutFail(err) {
+    var why = err && err.code === "too-large" ? "データが大きすぎて、クラウドに保存できません。" : err && (err.code === "offline" || err.code === "timeout") ? "いま、通信できないようです。" : err && err.code === "permission-denied" ? "保存が許可されませんでした(ログインの期限が切れている可能性があります)。" : "クラウドに保存できませんでした。";
+    setSync("クラウドに保存できていません");
+    openDialog({ title: "クラウドに保存できていません", noEsc: true,
+      msg: why + "\n最後の変更が、まだクラウドに入っていません。このままデータを消してログアウトすると、その変更が失われます。\nどうしますか?\n(「端末に残して」を選ぶと、データは、この端末に残ります。次にログインしたとき、クラウドと合わせられます)",
+      buttons: [{ label: "ログアウトしない", fn: function () { } },
+        { label: "もう一度保存する", primary: true, fn: function () { setTimeout(logoutFlow, 0) } },
+        { label: "バックアップを書き出して、端末に残してログアウト", fn: function () { exportBackup(); doSignOut(true) } },
+        { label: "端末に残して、ログアウト", fn: function () { doSignOut(true) } }] });
+  }
+  function logoutFlow() {
     clearTimeout(timer);
-    (cuid ? push() : Promise.resolve()).catch(function () { }).then(function () { return A.signOut(auth) }).then(function () { try { localStorage.removeItem(K); localStorage.removeItem("ls_sync_uid"); localStorage.removeItem("ls_dirty") } catch (x) { } location.reload() });
-  });
+    var dirty = false; try { dirty = localStorage.getItem("ls_dirty") === "1" } catch (e) { }
+    if (!cuid || (!dirty && !syncPaused)) { doSignOut(false); return }   /* 保存ずみ(または、ログインしていない)なら、そのまま、ログアウトする */
+    if (syncPaused) { logoutFail({ code: "paused" }); return }   /* データの選択を待っているあいだは、クラウドを上書きしない */
+    setSync("クラウドに保存しています…");
+    pushWithTimeout(8000).then(function () { pushOk(); doSignOut(false) }, logoutFail);
+  }
+  $("logoutBtn").addEventListener("click", logoutFlow);
 
   /* ログインを残すための工夫と、残らない原因のお知らせ */
   function keepLogin() {
